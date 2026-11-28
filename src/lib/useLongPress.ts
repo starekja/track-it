@@ -1,3 +1,4 @@
+import { haptic } from './haptic'
 import { useRef } from 'react'
 
 const HOLD_MS = 500
@@ -20,7 +21,7 @@ export function useLongPress(onLongPress: () => void) {
       origin.current = { x: e.clientX, y: e.clientY }
       timer.current = window.setTimeout(() => {
         timer.current = null
-        navigator.vibrate?.(10)
+        haptic()
         onLongPress()
       }, HOLD_MS)
     },

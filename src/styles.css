@@ -365,7 +365,6 @@ button:disabled { cursor: default; }
 .entries__hint { padding-top: 8px; font-size: var(--fs-small); }
 .sheet__titlerow { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: -4px; }
 .sheet__titlerow .sheet__title { margin-top: 0; min-width: 0; }
-.sheet__trash { flex: none; margin-right: -10px; }
 .timeline__end { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--ink); }
 .timeline__label--end { color: var(--ink); font-weight: 500; }
 

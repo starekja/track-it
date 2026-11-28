@@ -14,7 +14,6 @@ import { Toast, type ToastData } from '../components/Toast'
 import { PlusIcon } from '../components/TabBar'
 import { ForgottenTimer, forgottenReason, isDismissed } from '../components/ForgottenTimer'
 import { SwitchSheet } from '../components/SwitchSheet'
-import { EntryEditSheet } from '../components/EntryEditSheet'
 import { go } from '../router'
 
 const byName = (a: Project, b: Project) => a.name.localeCompare(b.name, 'cs')
@@ -83,7 +82,6 @@ export function Pracuj() {
   const closeToast = useCallback(() => setToast(null), [])
   const [, setSheetClosed] = useState(0) // překreslení po zavření dialogu zapomenutého timeru
   const [switchTo, setSwitchTo] = useState<Project | null>(null) // dialog přepnutí projektu
-  const [editing, setEditing] = useState<Entry | null>(null) // rychlá úprava podrženého záznamu
 
   const projectMap = useMemo(() => new Map((projects ?? []).map((p) => [p.id, p])), [projects])
   const workplaceMap = useMemo(() => new Map((workplaces ?? []).map((w) => [w.id, w])), [workplaces])
@@ -142,17 +140,9 @@ export function Pracuj() {
     setToast({ id: Date.now(), text: 'Přepnuto', onUndo: () => undoSwitch(prevId, newId) })
   }
 
-  // Rychlá úprava podrženého záznamu (stavy A i B)
-  const editSheet = editing && (
-    <EntryEditSheet
-      key={editing.id}
-      entry={editing}
-      project={editing.projectId ? projectMap.get(editing.projectId) : undefined}
-      workplaces={workplaces}
-      onDone={(saved) => { setEditing(null); if (saved) setToast({ id: Date.now(), text: 'Záznam upraven' }) }}
-      onDeleted={(copy) => { setEditing(null); setToast({ id: Date.now(), text: 'Záznam smazán', onUndo: () => { db.entries.add(copy) } }) }}
-    />
-  )
+
+  // Podržení ukončeného záznamu → stejná úprava jako z Analyzuj, návrat zpět na Pracuj
+  const openEdit = (e: Entry) => go(`/zaznam/${e.id}/pracuj`)
 
   // ---------- C) Prázdný stav ----------
   if (!running && activeProjects.length === 0) {
@@ -188,7 +178,7 @@ export function Pracuj() {
 
         <Timeline entries={todayEntries} settings={settings} now={now} />
 
-        <EntryList entries={todayEntries} projects={projectMap} workplaces={workplaceMap} totalMs={summary.netMs} onEdit={setEditing} />
+        <EntryList entries={todayEntries} projects={projectMap} workplaces={workplaceMap} totalMs={summary.netMs} onEdit={openEdit} />
 
         {others.length > 0 && (
           <div className="section">
@@ -227,7 +217,6 @@ export function Pracuj() {
             onCancel={() => setSwitchTo(null)}
           />
         )}
-        {editSheet}
       </main>
     )
   }
@@ -298,11 +287,10 @@ export function Pracuj() {
       )}
 
       {hasEntriesToday && (
-        <EntryList entries={todayEntries} projects={projectMap} workplaces={workplaceMap} totalMs={summary.netMs} onEdit={setEditing} />
+        <EntryList entries={todayEntries} projects={projectMap} workplaces={workplaceMap} totalMs={summary.netMs} onEdit={openEdit} />
       )}
 
       <Toast toast={toast} onClose={closeToast} />
-      {editSheet}
     </main>
   )
 }

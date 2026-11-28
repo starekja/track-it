@@ -6,8 +6,11 @@ import { EntryForm } from '../components/EntryForm'
 import { showToast } from '../lib/toast'
 import { go } from '../router'
 
-/** Flow 7: úprava záznamu – Uložit / Smazat (s toastem Zpět) / Zrušit. */
-export function UpravitZaznam({ id }: { id: number }) {
+/**
+ * Flow 7: úprava záznamu – Uložit / Smazat (s toastem Zpět) / Zrušit.
+ * Stejná obrazovka z Analyzuj (návrat na seznam dne) i z Pracuj po podržení (návrat na Pracuj).
+ */
+export function UpravitZaznam({ id, from = 'den' }: { id: number; from?: 'den' | 'pracuj' }) {
   const entry = useLiveQuery(() => db.entries.get(id).then((e) => e ?? null), [id])
   const settings = useLiveQuery(() => db.settings.get('settings')) ?? DEFAULT_SETTINGS
   const projects = useLiveQuery(() => db.projects.toArray())
@@ -17,14 +20,14 @@ export function UpravitZaznam({ id }: { id: number }) {
   if (entry === null) {
     return (
       <main className="screen screen--full">
-        <FormBar left={<button className="text-btn" onClick={() => go('/analyzuj')}>Zpět</button>} title="Záznam" />
+        <FormBar left={<button className="text-btn" onClick={() => go(from === 'pracuj' ? '/' : '/analyzuj')}>Zpět</button>} title="Záznam" />
         <p className="muted">Záznam neexistuje.</p>
       </main>
     )
   }
 
   const day = startOfDay(entry.start)
-  const dayPath = `/den/${format(day, 'yyyy-MM-dd')}`
+  const dayPath = from === 'pracuj' ? '/' : `/den/${format(day, 'yyyy-MM-dd')}`
 
   const remove = async () => {
     const copy = { ...entry }

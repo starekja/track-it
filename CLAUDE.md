@@ -87,7 +87,7 @@ Obrazovka má tři stavy **[UX]**:
 - Tlačítka ostatních projektů → dialog s poznámkou, Potvrdit / Zrušit (viz flow 2)
 - Tlačítko **Ukončit práci**
 
-**Úprava ukončeného záznamu z Pracuj (stavy A i B)** *(rozhodnuto po fázi 8)*: podržení řádku v seznamu „Dnes“ (0,5 s) otevře spodní panel. V něm jde změnit **pracoviště** a upravit nebo přidat **poznámku**. Ikona **koše** vpravo nahoře záznam smaže (toast „Zpět“). Běžící záznam se takhle neupravuje. Čas a projekt se mění přes Analyzuj (flow 7).
+**Úprava ukončeného záznamu z Pracuj (stavy A i B)** *(rozhodnuto po fázi 8)*: podržení řádku v seznamu „Dnes“ (0,5 s) **zavibruje** a otevře **stejnou obrazovku Upravit záznam jako Analyzuj → den → záznam** (typ, projekt, pracoviště, čas, poznámka, Uložit změny / Smazat záznam s toastem „Zpět“ / Zrušit). Po dokončení se vrací na Pracuj. Běžící záznam se takhle neupravuje. Vibrace: Android přes Vibration API; iPhone ho nemá, proto náhradní haptika přes přepínač (iOS 18+).
 
 **C) Prázdný stav (první spuštění) [UX]**
 - Žádný projekt → text „Začni založením prvního projektu“ + tlačítko do Nastav → Projekty

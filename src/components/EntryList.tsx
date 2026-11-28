@@ -55,7 +55,7 @@ export function EntryList({ entries, projects, workplaces, totalMs, onEdit }: {
           onEdit={onEdit}
         />
       ))}
-      {anyEditable && <span className="hint entries__hint">Podrž ukončený záznam a uprav pracoviště nebo poznámku.</span>}
+      {anyEditable && <span className="hint entries__hint">Podrž ukončený záznam a uprav nebo smaž ho.</span>}
     </section>
   )
 }
