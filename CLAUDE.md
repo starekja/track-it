@@ -30,6 +30,8 @@ Osobní aplikace na evidenci odpracovaných hodin na projektech. Jediný uživat
 - **Oběd se odečítá automaticky**: jednou denně 30 min, pokud součet pracovních záznamů dne přesáhne 6 h **[UX předpoklad: hranice 6 h podle zákoníku práce, nastavitelná v Nastav]**. Timer i záznamy ukazují přítomnost, souhrny a fond počítají s čistým časem.
 - **Měsíční fond hodin** = počet pracovních dnů (Po–Pá) bez českých svátků × 8 h čisté práce.
 - **Nepřítomnosti**: Dovolená, Lékař, Nemoc. Zadávají se po celých dnech (= 8 h), nebo po hodinách v rámci dne. **Všechny se započítávají do fondu jako odpracované.** Oběd se z nich neodečítá.
+  - *Rozhodnuto (fáze 4):* nepřítomnost po hodinách se zadává **časem Od–Do** (jako práce), ne jen počtem hodin.
+  - *Rozhodnuto (fáze 4):* **celý den** jde zadat jen do **prázdného dne**. Když už den má záznamy, aplikace odmítne a nabídne čas Od–Do. Celý den se ukládá jako 8:00 + denní úvazek.
 - **Přesčasy**: saldo = (práce + nepřítomnosti) − fond. Období = **kalendářní čtvrtletí**. Co si do konce čtvrtletí nevyberu, se proplatí a saldo se vynuluje.
 - **Vybrání přesčasu [UX]**: eviduje se jako typ záznamu „Náhradní volno“, který snižuje saldo.
 

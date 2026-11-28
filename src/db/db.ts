@@ -2,6 +2,10 @@ import Dexie, { type EntityTable } from 'dexie'
 
 export type EntryType = 'work' | 'vacation' | 'doctor' | 'sick' | 'comp_leave'
 
+export const TYPE_LABELS: Record<EntryType, string> = {
+  work: 'Práce', vacation: 'Dovolená', doctor: 'Lékař', sick: 'Nemoc', comp_leave: 'Náhradní volno',
+}
+
 export interface Project {
   id: number
   name: string

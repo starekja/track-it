@@ -251,3 +251,52 @@ button:disabled { cursor: default; }
   padding: 0; font-variant-numeric: tabular-nums; min-width: 0; outline: none;
 }
 .time-box__side { font-size: 13px; color: var(--ink-muted); text-align: right; flex: none; }
+
+/* ---------- Kalendář měsíce ---------- */
+.cal { display: flex; flex-direction: column; gap: 6px; }
+.cal__head { display: flex; justify-content: space-between; align-items: center; }
+.cal__title { font-size: var(--fs-date); font-weight: 600; }
+.cal__nav { display: flex; }
+.cal__arrow { width: 44px; height: 44px; border: none; background: transparent; color: var(--ink); padding: 0; display: flex; align-items: center; justify-content: center; }
+.cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; }
+.cal__weekdays { font-size: var(--fs-small); color: var(--ink-muted); text-align: center; padding-bottom: 4px; }
+.cal__day {
+  height: 52px; border: none; border-radius: 12px; background: transparent; color: var(--ink); padding: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  transition: background var(--dur), color var(--dur);
+}
+.cal__day--off { color: var(--ink-disabled); }
+.cal__day--today .cal__num { font-weight: 600; }
+.cal__day--sel { background: var(--ink); color: var(--on-ink); }
+.cal__num { font-size: 14px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.cal__sub { font-size: 10px; color: var(--ink-muted); font-variant-numeric: tabular-nums; min-height: 12px; line-height: 1.2; }
+.cal__day--sel .cal__sub { color: var(--on-ink); }
+.cal__dots { display: flex; gap: 3px; min-height: 6px; }
+.cal__dot { width: 6px; height: 6px; border-radius: 50%; }
+.cal__day--sel .cal__dot { background: var(--on-ink) !important; }
+
+/* ---------- Čas Od–Do ---------- */
+.time-range { display: flex; align-items: center; gap: 12px; }
+.time-field {
+  flex: 1; min-width: 0; border: 1px solid var(--ink); border-radius: var(--radius-card); padding: 8px 16px;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.time-field__input {
+  border: none; background: transparent; font-size: 24px; font-weight: 300; color: var(--ink);
+  padding: 0; font-variant-numeric: tabular-nums; width: 100%; min-width: 0; outline: none;
+}
+
+/* ---------- Záznam uložen ---------- */
+.saved { padding-top: calc(env(safe-area-inset-top) + 64px); gap: 28px; min-height: 100dvh; }
+.saved__head { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+.saved__check { width: 64px; height: 64px; border-radius: 50%; border: 1px solid var(--ink); display: flex; align-items: center; justify-content: center; }
+.saved__summary { margin: 0; color: var(--ink-muted); }
+.saved__day { display: flex; justify-content: space-between; align-items: baseline; }
+.saved__daytitle { font-weight: 600; }
+.progress { height: 8px; background: var(--line); }
+.progress div { height: 100%; background: var(--ink); }
+.saved__list { margin-top: 6px; border-top: 1px solid var(--line); }
+.saved__row { border-bottom: 1px solid var(--line); padding: 12px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.saved__hint { font-size: var(--fs-label); }
+.saved__actions { margin-top: auto; }
+.btn-icon { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }

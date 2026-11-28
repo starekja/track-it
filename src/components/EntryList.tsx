@@ -1,9 +1,5 @@
-import type { Entry, EntryType, Project, Workplace } from '../db/db'
+import { TYPE_LABELS, type Entry, type Project, type Workplace } from '../db/db'
 import { formatClock, formatDuration } from '../lib/time'
-
-export const TYPE_LABELS: Record<EntryType, string> = {
-  work: 'Práce', vacation: 'Dovolená', doctor: 'Lékař', sick: 'Nemoc', comp_leave: 'Náhradní volno',
-}
 
 /** Seznam záznamů dne: řádky oddělené linkou, název projektu, pod ním štítek a poznámka. */
 export function EntryList({ entries, projects, workplaces, totalMs }: {
