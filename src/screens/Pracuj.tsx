@@ -11,6 +11,7 @@ import { Timeline } from '../components/Timeline'
 import { EntryList } from '../components/EntryList'
 import { Toast, type ToastData } from '../components/Toast'
 import { PlusIcon } from '../components/TabBar'
+import { ForgottenTimer, forgottenReason, isDismissed } from '../components/ForgottenTimer'
 import { go } from '../router'
 
 const byName = (a: Project, b: Project) => a.name.localeCompare(b.name, 'cs')
@@ -77,6 +78,7 @@ export function Pracuj() {
   const [runningNote, setRunningNote] = useState('')
   const [toast, setToast] = useState<ToastData | null>(null)
   const closeToast = useCallback(() => setToast(null), [])
+  const [, setSheetClosed] = useState(0) // překreslení po zavření dialogu zapomenutého timeru
 
   const projectMap = useMemo(() => new Map((projects ?? []).map((p) => [p.id, p])), [projects])
   const workplaceMap = useMemo(() => new Map((workplaces ?? []).map((w) => [w.id, w])), [workplaces])
@@ -140,6 +142,8 @@ export function Pracuj() {
     const w = running.workplaceId ? workplaceMap.get(running.workplaceId) : undefined
     const elapsed = formatElapsed(overlapMs(running, running.start, now, now))
     const others = activeProjects.filter((x) => x.id !== running.projectId)
+    const reason = forgottenReason(running, now)
+    const showForgotten = reason !== null && !isDismissed(running.id, reason)
 
     return (
       <main className="screen screen--work">
@@ -172,6 +176,17 @@ export function Pracuj() {
 
         <button className="btn-main" onClick={stop}>Ukončit práci</button>
         <Toast toast={toast} onClose={closeToast} />
+        {showForgotten && (
+          <ForgottenTimer
+            key={`${running.id}:${reason}`}
+            running={running}
+            project={p}
+            settings={settings}
+            now={now}
+            reason={reason}
+            onDone={() => setSheetClosed((n) => n + 1)}
+          />
+        )}
       </main>
     )
   }

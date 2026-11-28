@@ -220,3 +220,34 @@ button:disabled { cursor: default; }
   font-weight: 600; font-size: 15px; text-decoration: underline; text-underline-offset: 3px;
 }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ---------- Spodní panel (dialog) ---------- */
+.overlay { position: fixed; inset: 0; z-index: 30; background: var(--overlay); animation: fade-in var(--dur) ease-out; }
+.sheet {
+  position: fixed; z-index: 31; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 480px;
+  max-height: 92dvh; overflow-y: auto;
+  background: var(--surface); border-radius: var(--radius-card) var(--radius-card) 0 0;
+  padding: 12px var(--pad-x) calc(env(safe-area-inset-bottom) + 24px);
+  display: flex; flex-direction: column; gap: 20px;
+  animation: sheet-in 200ms ease-out;
+}
+.sheet__handle { align-self: center; width: 40px; height: 4px; border-radius: var(--radius-pill); background: var(--line); }
+.sheet__head { display: flex; flex-direction: column; gap: 8px; }
+.sheet__title { line-height: 1.25; }
+.sheet__text { margin: 0; font-size: var(--fs-body); line-height: 1.4; color: var(--ink-muted); }
+.sheet__secondary { height: 44px; border: none; background: transparent; color: var(--ink-muted); font-size: 15px; margin-top: -8px; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Pole s časem (jako v mockupu) */
+.time-box {
+  border: 1px solid var(--ink); border-radius: var(--radius-card); padding: 10px 16px;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+}
+.time-box__main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.time-box__label { font-size: var(--fs-small); color: var(--ink-muted); }
+.time-box__input {
+  border: none; background: transparent; font-size: 32px; font-weight: 300; color: var(--ink);
+  padding: 0; font-variant-numeric: tabular-nums; min-width: 0; outline: none;
+}
+.time-box__side { font-size: 13px; color: var(--ink-muted); text-align: right; flex: none; }
