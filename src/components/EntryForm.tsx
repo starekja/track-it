@@ -5,7 +5,7 @@ import { cs } from 'date-fns/locale'
 import { TYPE_LABELS, type Entry, type EntryType, type Project, type Settings, type Workplace } from '../db/db'
 import { entriesOfDay, saveEntry, validateEntry } from '../db/entries'
 import { isFullDay } from '../lib/day'
-import { formatDuration, workDaySummary } from '../lib/time'
+import { ceilToMinute, formatDuration, workDaySummary } from '../lib/time'
 
 const TYPES: EntryType[] = ['work', 'vacation', 'doctor', 'sick', 'comp_leave']
 const DEFAULT_START = '08:00'
@@ -56,8 +56,12 @@ export function EntryForm({ day, settings, projects, workplaces, initial, onSave
   const [initialized, setInitialized] = useState(!!initial)
   useEffect(() => {
     if (initialized || !dayEntries) return
-    const ends = dayEntries.filter((e) => e.end && isSameDay(e.end, day)).map((e) => e.end!.getTime())
-    const start = ends.length ? hhmm(new Date(Math.max(...ends))) : DEFAULT_START
+    // běžící záznam končí „teď“
+    const nowDate = new Date()
+    const ends = dayEntries.map((e) => e.end ?? nowDate).filter((d) => isSameDay(d, day)).map((d) => d.getTime())
+    // Od navazuje na konec posledního záznamu, zaokrouhleno nahoru na celou minutu
+    const lastEnd = ends.length ? ceilToMinute(new Date(Math.max(...ends))) : null
+    const start = lastEnd && isSameDay(lastEnd, day) ? hhmm(lastEnd) : DEFAULT_START
     setFrom(start)
     setTo(plus(day, start, 4))
     setFullDay(dayEntries.length === 0)
@@ -71,8 +75,10 @@ export function EntryForm({ day, settings, projects, workplaces, initial, onSave
   const isWork = type === 'work'
   const useFullDay = !isWork && fullDay
 
-  const start = useFullDay ? at(day, DEFAULT_START) : from ? at(day, from) : null
-  const end = useFullDay ? addHours(at(day, DEFAULT_START), settings.dailyNetHours) : to ? at(day, to) : null
+  // Při úpravě: nezměněný čas si ponechá původní vteřiny (jinak by se překrýval se sousedním záznamem z timeru)
+  const keep = (value: string, original?: Date | null) => (original && value === hhmm(original) ? original : at(day, value))
+  const start = useFullDay ? at(day, DEFAULT_START) : from ? keep(from, initial?.start) : null
+  const end = useFullDay ? addHours(at(day, DEFAULT_START), settings.dailyNetHours) : to ? keep(to, initial?.end) : null
 
   // Nápověda pod časem: kolik záznam přidá do dne
   let hint: string | null = null

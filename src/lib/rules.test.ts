@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_SETTINGS, type Entry, type EntryType } from '../db/db'
 import { easterSunday, holidayName, holidaysOfYear, isWorkingDay } from './holidays'
-import { HOUR, MIN, workDaySummary } from './time'
+import { HOUR, MIN, ceilToMinute, workDaySummary } from './time'
 import { dayStats, formatHours } from './day'
 import { monthFondMs, monthStats } from './month'
 import { quarterBalance, quarterOf } from './overtime'
@@ -229,5 +229,15 @@ describe('Přesčasy od prvního záznamu', () => {
   })
   it('čtvrtletí před prvním záznamem má saldo 0', () => {
     expect(quarterBalance([], quarterOf(at(2026, 8, 1)), S, at(2026, 11, 26), at(2026, 11, 2)).balanceMs).toBe(0)
+  })
+})
+
+describe('Navázání ručního záznamu', () => {
+  it('konec z timeru s vteřinami → další celá minuta', () => {
+    expect(ceilToMinute(new Date(2026, 10, 27, 13, 4, 37)).getTime()).toBe(at(2026, 11, 27, 13, 5).getTime())
+    expect(ceilToMinute(new Date(2026, 10, 27, 13, 4, 0, 1)).getTime()).toBe(at(2026, 11, 27, 13, 5).getTime())
+  })
+  it('celá minuta zůstane', () => {
+    expect(ceilToMinute(at(2026, 11, 27, 13, 4)).getTime()).toBe(at(2026, 11, 27, 13, 4).getTime())
   })
 })

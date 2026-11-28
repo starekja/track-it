@@ -43,8 +43,8 @@ export async function undoStop(id: number) {
   })
 }
 
-/** Flow 2: ukončí běžící záznam a spustí jiný projekt se stejným pracovištěm. */
-export async function switchProject(projectId: number) {
+/** Flow 2: ukončí běžící záznam a spustí jiný projekt se stejným pracovištěm (a poznámkou z dialogu). */
+export async function switchProject(projectId: number, note?: string) {
   return db.transaction('rw', db.entries, async () => {
     const running = await getRunning()
     if (!running) throw new Error('Nic neběží.')
@@ -54,6 +54,7 @@ export async function switchProject(projectId: number) {
       type: 'work',
       projectId,
       workplaceId: running.workplaceId,
+      note: note?.trim() || undefined,
       start: now,
       end: null,
       createdAt: now,

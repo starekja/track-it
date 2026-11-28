@@ -9,7 +9,7 @@ import { MonthCalendar } from '../components/MonthCalendar'
 import { EntryForm } from '../components/EntryForm'
 import { PlusIcon } from '../components/TabBar'
 import { dayFondMs, dayStats, isFullDay } from '../lib/day'
-import { formatClock, formatDuration } from '../lib/time'
+import { ceilToMinute, formatClock, formatDuration } from '../lib/time'
 import { go } from '../router'
 
 const timeRange = (e: Entry, settings: Settings) =>
@@ -86,7 +86,7 @@ function Saved({ entryId, day, settings, projects, workplaces, onNext }: {
             ? 'Víkend nebo svátek, fond dne je 0 h.'
             : complete
               ? 'Den je kompletní.'
-              : `Ve dni zbývají ${formatDuration(remaining)}.${lastEnd ? ` Další záznam naváže od ${formatClock(lastEnd)}.` : ''}`}
+              : `Ve dni zbývají ${formatDuration(remaining)}.${lastEnd ? ` Další záznam naváže od ${formatClock(ceilToMinute(lastEnd))}.` : ''}`}
         </span>
       </div>
 

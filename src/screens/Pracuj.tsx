@@ -12,6 +12,8 @@ import { EntryList } from '../components/EntryList'
 import { Toast, type ToastData } from '../components/Toast'
 import { PlusIcon } from '../components/TabBar'
 import { ForgottenTimer, forgottenReason, isDismissed } from '../components/ForgottenTimer'
+import { SwitchSheet } from '../components/SwitchSheet'
+import { EntryEditSheet } from '../components/EntryEditSheet'
 import { go } from '../router'
 
 const byName = (a: Project, b: Project) => a.name.localeCompare(b.name, 'cs')
@@ -79,6 +81,8 @@ export function Pracuj() {
   const [toast, setToast] = useState<ToastData | null>(null)
   const closeToast = useCallback(() => setToast(null), [])
   const [, setSheetClosed] = useState(0) // překreslení po zavření dialogu zapomenutého timeru
+  const [switchTo, setSwitchTo] = useState<Project | null>(null) // dialog přepnutí projektu
+  const [editing, setEditing] = useState<Entry | null>(null) // rychlá úprava podrženého záznamu
 
   const projectMap = useMemo(() => new Map((projects ?? []).map((p) => [p.id, p])), [projects])
   const workplaceMap = useMemo(() => new Map((workplaces ?? []).map((w) => [w.id, w])), [workplaces])
@@ -118,10 +122,22 @@ export function Pracuj() {
     if (id) setToast({ id: Date.now(), text: 'Ukončeno', onUndo: () => undoStop(id) })
   }
 
-  const doSwitch = async (pid: number) => {
-    const { prevId, newId } = await switchProject(pid)
+  const doSwitch = async (pid: number, switchNote: string) => {
+    setSwitchTo(null)
+    const { prevId, newId } = await switchProject(pid, switchNote)
     setToast({ id: Date.now(), text: 'Přepnuto', onUndo: () => undoSwitch(prevId, newId) })
   }
+
+  // Rychlá úprava podrženého záznamu (stavy A i B)
+  const editSheet = editing && (
+    <EntryEditSheet
+      key={editing.id}
+      entry={editing}
+      project={editing.projectId ? projectMap.get(editing.projectId) : undefined}
+      workplaces={workplaces}
+      onDone={(saved) => { setEditing(null); if (saved) setToast({ id: Date.now(), text: 'Záznam upraven' }) }}
+    />
+  )
 
   // ---------- C) Prázdný stav ----------
   if (!running && activeProjects.length === 0) {
@@ -157,14 +173,14 @@ export function Pracuj() {
 
         <Timeline entries={todayEntries} settings={settings} now={now} />
 
-        <EntryList entries={todayEntries} projects={projectMap} workplaces={workplaceMap} totalMs={summary.netMs} />
+        <EntryList entries={todayEntries} projects={projectMap} workplaces={workplaceMap} totalMs={summary.netMs} onEdit={setEditing} />
 
         {others.length > 0 && (
           <div className="section">
             <span className="label">Přepnout na</span>
             <div className="pills">
               {others.map((x) => (
-                <button key={x.id} className="pill" onClick={() => doSwitch(x.id)}>
+                <button key={x.id} className="pill" onClick={() => setSwitchTo(x)}>
                   <span className="dot" style={{ background: x.color }} />{x.name}
                 </button>
               ))}
@@ -187,6 +203,16 @@ export function Pracuj() {
             onDone={() => setSheetClosed((n) => n + 1)}
           />
         )}
+        {switchTo && !showForgotten && (
+          <SwitchSheet
+            from={p}
+            to={switchTo}
+            workplace={w}
+            onConfirm={(n) => doSwitch(switchTo.id, n)}
+            onCancel={() => setSwitchTo(null)}
+          />
+        )}
+        {editSheet}
       </main>
     )
   }
@@ -238,10 +264,11 @@ export function Pracuj() {
       </button>
 
       {hasWorkToday && (
-        <EntryList entries={todayEntries} projects={projectMap} workplaces={workplaceMap} totalMs={summary.netMs} />
+        <EntryList entries={todayEntries} projects={projectMap} workplaces={workplaceMap} totalMs={summary.netMs} onEdit={setEditing} />
       )}
 
       <Toast toast={toast} onClose={closeToast} />
+      {editSheet}
     </main>
   )
 }

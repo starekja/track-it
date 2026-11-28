@@ -55,3 +55,14 @@ export function formatElapsed(ms: number) {
   const s = totalSec % 60
   return { main: `${h}:${String(m).padStart(2, '0')}`, seconds: String(s).padStart(2, '0') }
 }
+
+/**
+ * Zaokrouhlí nahoru na celou minutu (13:04:37 → 13:05, 13:04:00 zůstane).
+ * Timer ukládá čas na vteřiny; ruční záznam se zadává po minutách, takže by
+ * navázání na „13:04“ překrývalo předchozí záznam o pár vteřin.
+ */
+export function ceilToMinute(d: Date) {
+  const r = new Date(d)
+  if (r.getSeconds() || r.getMilliseconds()) r.setMinutes(r.getMinutes() + 1, 0, 0)
+  return r
+}

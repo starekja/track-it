@@ -81,8 +81,10 @@ Obrazovka má tři stavy **[UX]**:
 **B) Běží timer**
 - Projekt a pracoviště, čas od začátku (živě), dnešní součet
 - Poznámka (lze psát i za běhu)
-- Tlačítka ostatních projektů → okamžité přepnutí (viz flow 2)
+- Tlačítka ostatních projektů → dialog s poznámkou, Potvrdit / Zrušit (viz flow 2)
 - Tlačítko **Ukončit práci**
+
+**Úprava ukončeného záznamu z Pracuj (stavy A i B)** *(rozhodnuto po fázi 8)*: podržení řádku v seznamu „Dnes“ (0,5 s) otevře spodní panel. V něm jde změnit **pracoviště** a upravit nebo přidat **poznámku**. Běžící záznam se takhle neupravuje. Čas a projekt se mění přes Analyzuj (flow 7).
 
 **C) Prázdný stav (první spuštění) [UX]**
 - Žádný projekt → text „Začni založením prvního projektu“ + tlačítko do Nastav → Projekty
@@ -189,13 +191,15 @@ flowchart LR
 
 ### Flow 2 – Přepínám na jiný projekt
 
-*[UX] Bez potvrzovacího dialogu. Přepnutí je vratné, místo dvojího potvrzování stačí toast „Zpět“. Pracoviště se převezme z běžícího záznamu, jak bylo v návrhu.*
+*Rozhodnuto po fázi 8 (nahrazuje původní „bez dialogu“): klik na projekt otevře dialog, kam jde zadat poznámku k novému záznamu, a pak Potvrdit, nebo Zrušit. Po potvrzení zůstává toast „Zpět“. Pracoviště se převezme z běžícího záznamu.*
 
 ```mermaid
 flowchart LR
   A([Timer běží na projektu A]) --> B[Pracuj: běžící timer]
   B --> C(Klik: projekt B)
-  C --> D[[Ukončí záznam A, end = teď; spustí B se stejným pracovištěm]]
+  C --> C2[Dialog: poznámka k B]
+  C2 -- Zrušit --> B
+  C2 -- Potvrdit --> D[[Ukončí záznam A, end = teď; spustí B se stejným pracovištěm a poznámkou]]
   D --> E[Pracuj: běží B + toast Přepnuto · Zpět]
   E --> F{Klik Zpět do 5 s?}
   F -- Ano --> G[[Smaže B, obnoví A]] --> B
@@ -235,6 +239,8 @@ flowchart LR
   I --> J{Další záznam, nebo Hotovo?}
   J -- Další záznam --> K[[Formulář pro stejný den, čas Od navazuje na konec posledního záznamu]] --> E
   J -- Hotovo --> L([Hodiny jsou doplněné])
+%% Čas Od (i při prvním otevření formuláře): navazuje na konec posledního záznamu dne (běžící = teď),
+%% zaokrouhleno nahoru na celou minutu. Timer ukládá vteřiny: konec 13:04:37 → Od 13:05. (rozhodnuto po fázi 8)
 ```
 
 *[UX] Obrazovka „Záznam uložen“: potvrzení, souhrn dne (X h z 8 h, seznam záznamů) a dvě volby. Když ve dni chybí hodiny, je hlavní (černé) tlačítko „Další záznam na [datum]“ a „Hotovo“ je obrysové. Když je den kompletní, prohodí se.*
