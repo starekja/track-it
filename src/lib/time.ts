@@ -16,21 +16,23 @@ export function overlapMs(e: Entry, from: Date, to: Date, now: Date) {
 
 export interface DaySummary {
   presenceMs: number // součet pracovních záznamů (přítomnost)
-  lunchMs: number // odečtený oběd (0, nebo lunchMinutes)
+  lunchMs: number // odečtený oběd (0, nebo lunchMinutes; nikdy víc než práce)
   netMs: number // čistá práce = přítomnost − oběd
 }
 
 /**
- * Souhrn práce za den. Oběd se odečte jednou denně, když součet
- * pracovních záznamů dne přesáhne hranici (CLAUDE.md, sekce 4).
+ * Souhrn práce za den. Oběd se odečte jednou denně z práce, když práce
+ * + nepřítomnosti v části dne (lékař, dovolená…) přesáhnou hranici (CLAUDE.md, sekce 4).
+ * Bez práce se oběd neodečítá (celodenní dovolená = 8 h).
  */
 export function workDaySummary(entries: Entry[], day: Date, settings: Settings, now: Date): DaySummary {
   const from = startOfDay(day)
   const to = addDays(from, 1)
-  const presenceMs = entries
-    .filter((e) => e.type === 'work')
-    .reduce((sum, e) => sum + overlapMs(e, from, to, now), 0)
-  const lunchMs = presenceMs > settings.lunchThresholdHours * HOUR ? settings.lunchMinutes * MIN : 0
+  const sum = (list: Entry[]) => list.reduce((s, e) => s + overlapMs(e, from, to, now), 0)
+  const presenceMs = sum(entries.filter((e) => e.type === 'work'))
+  const absenceMs = sum(entries.filter((e) => e.type !== 'work'))
+  const overThreshold = presenceMs + absenceMs > settings.lunchThresholdHours * HOUR
+  const lunchMs = presenceMs > 0 && overThreshold ? Math.min(settings.lunchMinutes * MIN, presenceMs) : 0
   return { presenceMs, lunchMs, netMs: presenceMs - lunchMs }
 }
 

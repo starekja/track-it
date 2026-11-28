@@ -28,8 +28,9 @@ Osobní aplikace na evidenci odpracovaných hodin na projektech. Jediný uživat
 
 - Pracovní doba je **8,5 h přítomnosti** denně včetně 30 min oběda (např. 8:00–16:30), tedy **8 h čisté práce**.
 - **Oběd se odečítá automaticky**: jednou denně 30 min, pokud součet pracovních záznamů dne přesáhne 6 h **[UX předpoklad: hranice 6 h podle zákoníku práce, nastavitelná v Nastav]**. Timer i záznamy ukazují přítomnost, souhrny a fond počítají s čistým časem.
+  - *Rozhodnuto po fázi 8:* do hranice 6 h se počítá **práce + nepřítomnosti v části dne** (lékař, dovolená, nemoc, náhradní volno). Oběd se pak odečte **z práce**, nejvýš tolik, kolik je práce. Pracovní doba je tak vždy 8,5 h včetně oběda: dovolená 8–12 + práce 12–16:30 = 8 h. Celodenní nepřítomnost bez práce = 8 h, oběd se neodečítá.
 - **Měsíční fond hodin** = počet pracovních dnů (Po–Pá) bez českých svátků × 8 h čisté práce.
-- **Nepřítomnosti**: Dovolená, Lékař, Nemoc. Zadávají se po celých dnech (= 8 h), nebo po hodinách v rámci dne. **Všechny se započítávají do fondu jako odpracované.** Oběd se z nich neodečítá.
+- **Nepřítomnosti**: Dovolená, Lékař, Nemoc. Zadávají se po celých dnech (= 8 h), nebo po hodinách v rámci dne. **Všechny se započítávají do fondu jako odpracované.** Oběd se z nich samotných neodečítá (odečítá se z práce, viz pravidlo o obědu).
   - *Rozhodnuto (fáze 4):* nepřítomnost po hodinách se zadává **časem Od–Do** (jako práce), ne jen počtem hodin.
   - *Rozhodnuto (fáze 4):* **celý den** jde zadat jen do **prázdného dne**. Když už den má záznamy, aplikace odmítne a nabídne čas Od–Do. Celý den se ukládá jako 8:00 + denní úvazek.
 - **Přesčasy**: saldo = (práce + nepřítomnosti) − fond. Období = **kalendářní čtvrtletí**. Co si do konce čtvrtletí nevyberu, se proplatí a saldo se vynuluje.

@@ -95,15 +95,55 @@ describe('Oběd', () => {
     expect(r.netMs).toBe(8 * HOUR)
   })
 
-  it('nepřítomnosti se do hranice nepočítají a oběd se z nich neodečítá', () => {
+  // Rozhodnuto po fázi 8: do hranice se počítá i nepřítomnost v části dne, oběd se odečte z práce
+  it('dovolená 8–12 + práce 12–16:30 = 8 h (oběd se odečte z práce)', () => {
     const list = [
-      entry('work', at(2026, 11, 27, 8), at(2026, 11, 27, 12)),
-      entry('doctor', at(2026, 11, 27, 12), at(2026, 11, 27, 16)),
+      entry('vacation', at(2026, 11, 27, 8), at(2026, 11, 27, 12)),
+      entry('work', at(2026, 11, 27, 12), at(2026, 11, 27, 16, 30)),
     ]
     const s = dayStats(list, day, S, now)
     expect(s.workNetMs).toBe(4 * HOUR)
     expect(s.absenceMs).toBe(4 * HOUR)
     expect(s.totalMs).toBe(8 * HOUR)
+  })
+
+  it('lékař 8–9 + práce 9–16:30 = 8 h', () => {
+    const list = [
+      entry('doctor', at(2026, 11, 27, 8), at(2026, 11, 27, 9)),
+      entry('work', at(2026, 11, 27, 9), at(2026, 11, 27, 16, 30)),
+    ]
+    expect(dayStats(list, day, S, now).totalMs).toBe(8 * HOUR)
+  })
+
+  it('práce 4 h + lékař 4 h = 7,5 h (pracovní doba je 8,5 h včetně oběda)', () => {
+    const list = [
+      entry('work', at(2026, 11, 27, 8), at(2026, 11, 27, 12)),
+      entry('doctor', at(2026, 11, 27, 12), at(2026, 11, 27, 16)),
+    ]
+    expect(dayStats(list, day, S, now).totalMs).toBe(7.5 * HOUR)
+  })
+
+  it('pod hranicí nic: lékař 2 h + práce 3 h = 5 h', () => {
+    const list = [
+      entry('doctor', at(2026, 11, 27, 8), at(2026, 11, 27, 10)),
+      entry('work', at(2026, 11, 27, 10), at(2026, 11, 27, 13)),
+    ]
+    expect(dayStats(list, day, S, now).totalMs).toBe(5 * HOUR)
+  })
+
+  it('celodenní dovolená bez práce: oběd se neodečítá (8 h)', () => {
+    const s = dayStats([entry('vacation', at(2026, 11, 27, 8), at(2026, 11, 27, 16))], day, S, now)
+    expect(s.totalMs).toBe(8 * HOUR)
+  })
+
+  it('oběd nikdy víc než práce: dovolená 6,5 h + práce 15 min', () => {
+    const list = [
+      entry('vacation', at(2026, 11, 27, 8), at(2026, 11, 27, 14, 30)),
+      entry('work', at(2026, 11, 27, 14, 30), at(2026, 11, 27, 14, 45)),
+    ]
+    const s = dayStats(list, day, S, now)
+    expect(s.workNetMs).toBe(0)
+    expect(s.totalMs).toBe(6.5 * HOUR)
   })
 
   it('respektuje hranici a délku oběda z nastavení', () => {
@@ -179,7 +219,7 @@ describe('Přesčasy po čtvrtletích', () => {
     const list = fullQuarter(q4.end).filter((e) => !isSameDay(e.start, at(2026, 10, 5)) && !isSameDay(e.start, at(2026, 10, 6)))
     list.push(entry('vacation', at(2026, 10, 5, 8), at(2026, 10, 5, 16)))
     list.push(entry('sick', at(2026, 10, 6, 8), at(2026, 10, 6, 12)))
-    list.push(entry('work', at(2026, 10, 6, 12), at(2026, 10, 6, 16), { projectId: 1 }))
+    list.push(entry('work', at(2026, 10, 6, 12), at(2026, 10, 6, 16, 30), { projectId: 1 })) // 8,5 h vč. oběda
     expect(quarterBalance(list, q4, S, at(2027, 1, 5)).balanceMs).toBe(0)
   })
 
