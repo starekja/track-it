@@ -76,6 +76,8 @@ Obrazovka má tři stavy **[UX]**:
 - Volba pracoviště: Homeoffice / Kancelář (tlačítka, předvybrané poslední použité)
 - Poznámka (volitelná, sbalená)
 - Hlavní tlačítko **Začít pracovat** (aktivní až po výběru projektu)
+  - *Rozhodnuto po fázi 8:* když už dnes je ukončený záznam (třeba dovolená 8–12), je místo něj **Pracovně navázat od 12:00**. Práce začne přesně na konci posledního záznamu, bez hlídání minut. Pod ním je menší „Začít až teď“ (třeba po skutečné pauze). Když poslední záznam končí až v budoucnu, navázat půjde až od jeho konce.
+- Seznam „Dnes“ ukazuje všechny dnešní záznamy včetně nepřítomností a „Dnes“ počítá práci i nepřítomnosti.
 - Dnešní součet hodin
 
 **B) Běží timer**
@@ -157,7 +159,7 @@ Vzor: minimalistický monochromatický styl, „papír a inkoust“. Hodně bíl
 ### Komponenty
 
 - **Časová osa dne** (Pracuj, pod velkým časem): vodorovný pruh přes celou šířku, rozsah pracovního dne.
-  - *Rozhodnuto po fázi 8:* osa **začíná prvním záznamem dne** (bez záznamu 8:00) a **končí ve chvíli splněného úvazku** (čistá práce + oběd, např. 7:12 → 15:42). Plánovaný konec je zvýrazněný popisek. Při práci déle se osa prodlouží a plánovaný konec zůstane vyznačený čárkou.
+  - *Rozhodnuto po fázi 8:* osa **začíná prvním záznamem dne** (bez záznamu 8:00) a **končí ve chvíli splněného úvazku**. Nepřítomnosti se počítají jako odpracované a oběd se přidá, jen když zbývající práce přesáhne hranici (dovolená 8–12 → konec 16:00; bez nepřítomnosti 7:12 → 15:42). **Pod osou jen začátek a konec** (konec zvýrazněný), nic mezi. Nepřítomnosti jsou na ose šedě. Při práci déle se osa prodlouží a plánovaný konec zůstane vyznačený čárkou.
   - Odpracovaný čas = plná černá
   - Oběd / odečtená pauza = šrafování (diagonální černé čárky)
   - Přepnutí projektu = tenká svislá mezera

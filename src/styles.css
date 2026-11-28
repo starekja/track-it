@@ -392,3 +392,6 @@ button:disabled { cursor: default; }
 .year-month--now .year-month__name { font-weight: 600; }
 .quarters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .card--quiet { border-color: var(--line); }
+.timeline__work--absence { background: var(--ink-disabled); }
+.start-alt { margin-top: -10px; text-align: center; align-self: center; }
+button.start-alt:disabled { opacity: .35; }

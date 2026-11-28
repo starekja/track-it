@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { addDays, format, startOfDay } from 'date-fns'
+import { addDays, format, isSameDay, startOfDay } from 'date-fns'
 import { cs } from 'date-fns/locale'
 import { Settings as Gear } from 'lucide-react'
 import { db, DEFAULT_SETTINGS, type Entry, type Project } from '../db/db'
 import { startWork, stopWork, switchProject, undoStop, undoSwitch, updateNote } from '../db/timer'
-import { formatClock, formatDuration, formatElapsed, overlapMs, workDaySummary } from '../lib/time'
+import { formatClock, formatDuration, formatElapsed, overlapMs } from '../lib/time'
+import { dayStats } from '../lib/day'
 import { useNow } from '../lib/useNow'
 import { Timeline } from '../components/Timeline'
 import { EntryList } from '../components/EntryList'
@@ -107,11 +108,24 @@ export function Pracuj() {
 
   if (!projects || !workplaces || running === undefined || !todayEntries) return <main className="screen" />
 
-  const summary = workDaySummary(todayEntries, now, settings, now)
+  // Dnešní součet: čistá práce + nepřítomnosti (dovolená, lékař…, i náhradní volno vyplní den)
+  const summary = { netMs: dayStats(todayEntries, now, settings, now).filledMs }
 
-  const start = async () => {
+  // „Pracovně navázat“: konec posledního ukončeného záznamu dne (např. dovolená do 12:00)
+  const lastEnd = todayEntries.reduce<Date | null>(
+    (m, e) => (e.end && isSameDay(e.end, now) && (!m || e.end > m) ? e.end : m),
+    null,
+  )
+  const lastEndFuture = !!lastEnd && lastEnd > now // záznam končí až za chvíli (napsaná dovolená do 12:00)
+
+  const start = async (from?: Date) => {
     if (projectId === null || workplaceId === null) return
-    await startWork(projectId, workplaceId, note)
+    try {
+      await startWork(projectId, workplaceId, note, from)
+    } catch (e) {
+      setToast({ id: Date.now(), text: (e as Error).message })
+      return
+    }
     setNote('')
     setProjectId(null)
     setToast(null)
@@ -219,7 +233,8 @@ export function Pracuj() {
   }
 
   // ---------- A) Nic neběží ----------
-  const hasWorkToday = todayEntries.some((e) => e.type === 'work')
+  const hasEntriesToday = todayEntries.length > 0
+  const ready = projectId !== null && workplaceId !== null
   return (
     <main className="screen">
       <Header now={now} />
@@ -227,7 +242,7 @@ export function Pracuj() {
       <div className="clock clock--idle">
         <span className="clock__big">{formatClock(now)}</span>
         <span className="clock__sub">
-          Dnes {hasWorkToday ? '' : 'zatím '}{formatDuration(summary.netMs)} · fond {formatDuration(settings.dailyNetHours * 3_600_000)}
+          Dnes {hasEntriesToday ? '' : 'zatím '}{formatDuration(summary.netMs)} · fond {formatDuration(settings.dailyNetHours * 3_600_000)}
         </span>
       </div>
 
@@ -260,11 +275,29 @@ export function Pracuj() {
 
       <NoteField value={note} onChange={setNote} />
 
-      <button className="btn-main" disabled={projectId === null || workplaceId === null} onClick={start}>
-        Začít pracovat
-      </button>
+      {lastEnd ? (
+        <>
+          {/* Dnes už je záznam → navázat přesně na jeho konec, bez hlídání minut */}
+          <button className="btn-main" disabled={!ready || lastEndFuture} onClick={() => start(lastEnd)}>
+            Pracovně navázat od {formatClock(lastEnd)}
+          </button>
+          {lastEndFuture ? (
+            <span className="hint start-alt">Navázat půjde od {formatClock(lastEnd)}, kdy končí poslední záznam.</span>
+          ) : (
+            now.getTime() - lastEnd.getTime() >= 60_000 && (
+              <button className="sheet__secondary start-alt" disabled={!ready} onClick={() => start()}>
+                Začít až teď ({formatClock(now)})
+              </button>
+            )
+          )}
+        </>
+      ) : (
+        <button className="btn-main" disabled={!ready} onClick={() => start()}>
+          Začít pracovat
+        </button>
+      )}
 
-      {hasWorkToday && (
+      {hasEntriesToday && (
         <EntryList entries={todayEntries} projects={projectMap} workplaces={workplaceMap} totalMs={summary.netMs} onEdit={setEditing} />
       )}
 

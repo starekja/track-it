@@ -3,40 +3,41 @@ import type { Entry, Settings } from '../db/db'
 import { entryEnd, formatClock } from '../lib/time'
 import { timelineRange } from '../lib/timeline'
 
-const LUNCH_OFFSET_MIN = 4 * 60 // plánovaný oběd 4 h po začátku osy (jako v mockupu: 12:00)
+const LUNCH_OFFSET_MIN = 4 * 60 // plánovaný oběd 4 h po začátku práce (jako v mockupu: 8:00 → 12:00)
 
 /**
- * Časová osa dne (CLAUDE.md 6.5): práce černě, přepnutí projektu = tenká mezera,
+ * Časová osa dne (CLAUDE.md 6.5): práce černě, nepřítomnosti šedě, přepnutí = tenká mezera,
  * oběd šrafovaně, budoucnost --line, „teď“ červená čára + štítek TEĎ.
- * Osa začíná prvním záznamem dne a plánovaný konec (splněný úvazek) je zvýrazněný.
+ * Pod osou jen začátek (první záznam dne) a plánovaný konec (splněný úvazek).
  */
 export function Timeline({ entries, settings, now }: { entries: Entry[]; settings: Settings; now: Date }) {
-  const work = entries.filter((e) => e.type === 'work').sort((a, b) => a.start.getTime() - b.start.getTime())
-  const { from, to, plannedEnd, labels } = timelineRange(entries, settings, now)
+  const sorted = [...entries].sort((a, b) => a.start.getTime() - b.start.getTime())
+  const firstWork = sorted.find((e) => e.type === 'work')
+  const { from, to, plannedEnd, labels, lunch } = timelineRange(entries, settings, now)
 
   const span = to.getTime() - from.getTime()
   const pct = (d: Date) => Math.min(100, Math.max(0, ((d.getTime() - from.getTime()) / span) * 100))
 
-  const lunchStart = addMinutes(from, LUNCH_OFFSET_MIN)
+  const lunchStart = firstWork ? addMinutes(firstWork.start, LUNCH_OFFSET_MIN) : null
   const nowPct = pct(now)
 
   return (
     <div className="timeline">
       <div className="timeline__bar">
-        {work.map((e, i) => {
+        {sorted.map((e, i) => {
           const s = e.start < from ? from : e.start
           const left = pct(s)
           const width = pct(entryEnd(e, now)) - left
-          const contiguous = i > 0 && work[i - 1].end?.getTime() === e.start.getTime()
+          const contiguous = i > 0 && sorted[i - 1].end?.getTime() === e.start.getTime()
           return (
             <div
               key={e.id}
-              className={`timeline__work ${contiguous ? 'timeline__work--switch' : ''}`}
+              className={`timeline__work ${e.type !== 'work' ? 'timeline__work--absence' : ''} ${contiguous ? 'timeline__work--switch' : ''}`}
               style={{ left: `${left}%`, width: `${width}%` }}
             />
           )
         })}
-        {work.length > 0 && (
+        {lunch && lunchStart && (
           <div
             className="timeline__lunch"
             style={{ left: `${pct(lunchStart)}%`, width: `${pct(addMinutes(lunchStart, settings.lunchMinutes)) - pct(lunchStart)}%` }}
@@ -48,13 +49,10 @@ export function Timeline({ entries, settings, now }: { entries: Entry[]; setting
       <div className="timeline__labels">
         {labels.map((d, i) => (
           <span
-            key={d.getTime()}
-            className={d.getTime() === plannedEnd.getTime() ? 'timeline__label--end' : undefined}
-            title={d.getTime() === plannedEnd.getTime() ? 'Splněný úvazek' : undefined}
-            style={{
-              left: `${pct(d)}%`,
-              transform: i === 0 ? 'none' : i === labels.length - 1 ? 'translateX(-100%)' : 'translateX(-50%)',
-            }}
+            key={i}
+            className={i === 1 ? 'timeline__label--end' : undefined}
+            title={i === 1 ? 'Splněný úvazek' : 'Začátek dne'}
+            style={{ left: `${pct(d)}%`, transform: i === 0 ? 'none' : 'translateX(-100%)' }}
           >
             {formatClock(d)}
           </span>

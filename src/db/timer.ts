@@ -4,16 +4,23 @@ import { db, type Entry } from './db'
 
 export const getRunning = () => db.entries.filter((e) => e.end === null).first()
 
-/** Flow 1: spustí práci. V jednu chvíli smí běžet nejvýš jeden záznam. */
-export async function startWork(projectId: number, workplaceId: number, note?: string) {
+/**
+ * Flow 1: spustí práci. V jednu chvíli smí běžet nejvýš jeden záznam.
+ * startAt = „Pracovně navázat“: start přesně na konci posledního záznamu (ne v budoucnu).
+ */
+export async function startWork(projectId: number, workplaceId: number, note?: string, startAt?: Date) {
   return db.transaction('rw', db.entries, db.settings, async () => {
     if (await getRunning()) throw new Error('Už běží jiný záznam.')
     const now = new Date()
+    const start = startAt && startAt < now ? startAt : now
+    // Nesmí se překrývat: žádný ukončený záznam nesmí končit po začátku
+    const clash = await db.entries.where('start').below(now).filter((e) => e.end !== null && e.end > start).first()
+    if (clash) throw new Error('Překrývá se s jiným záznamem.')
     const id = await db.entries.add({
       type: 'work',
       projectId,
       workplaceId,
-      start: now,
+      start,
       end: null,
       note: note?.trim() || undefined,
       createdAt: now,

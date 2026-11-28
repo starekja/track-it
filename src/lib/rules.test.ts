@@ -256,7 +256,7 @@ describe('Časová osa dne', () => {
     const r = timelineRange([entry('work', new Date(2026, 10, 27, 7, 12, 40), null)], S, now)
     expect(formatClock(r.from)).toBe('7:12')
     expect(formatClock(r.plannedEnd)).toBe('15:42')
-    expect(r.labels.map(formatClock)).toEqual(['7:12', '10:00', '12:00', '14:00', '15:42'])
+    expect(r.labels.map(formatClock)).toEqual(['7:12', '15:42']) // jen začátek a konec
   })
   it('pozdní začátek posune i konec', () => {
     const r = timelineRange([entry('work', at(2026, 11, 27, 9, 30), at(2026, 11, 27, 10))], S, now)
@@ -271,7 +271,7 @@ describe('Časová osa dne', () => {
     const r = timelineRange([entry('work', at(2026, 11, 27, 8), null)], S, late)
     expect(formatClock(r.plannedEnd)).toBe('16:30')
     expect(formatClock(r.to)).toBe('18:30')
-    expect(r.labels.map(formatClock)).toContain('18:30')
+    expect(r.labels.map(formatClock)).toEqual(['8:00', '16:30'])
   })
   it('úvazek pod hranicí oběda → bez oběda', () => {
     const r = timelineRange([], { ...S, dailyNetHours: 6 }, now)
@@ -293,5 +293,24 @@ describe('Souhrn roku', () => {
     expect(y.months[2].totalMs).toBe(8 * HOUR)
     expect(y.absences.vacation?.fullDays).toBe(2)
     expect(y.projects.get(1)).toBe(8.5 * HOUR)
+  })
+})
+
+describe('Osa dne s nepřítomností', () => {
+  const now = at(2026, 11, 27, 13)
+  it('dovolená 8–12, odpoledne zbývají 4 h bez oběda → konec 16:00', () => {
+    const r = timelineRange([entry('vacation', at(2026, 11, 27, 8), at(2026, 11, 27, 12))], S, now)
+    expect(formatClock(r.from)).toBe('8:00')
+    expect(formatClock(r.plannedEnd)).toBe('16:00')
+    expect(r.lunch).toBe(false)
+  })
+  it('lékař 1 h ráno: zbývá 7 h práce → s obědem, konec 16:30', () => {
+    const r = timelineRange([entry('doctor', at(2026, 11, 27, 8), at(2026, 11, 27, 9))], S, now)
+    expect(formatClock(r.plannedEnd)).toBe('16:30')
+    expect(r.lunch).toBe(true)
+  })
+  it('celý den dovolená → konec po 8 h', () => {
+    const r = timelineRange([entry('vacation', at(2026, 11, 27, 8), at(2026, 11, 27, 16))], S, now)
+    expect(formatClock(r.plannedEnd)).toBe('16:00')
   })
 })
