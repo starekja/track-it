@@ -335,3 +335,10 @@ button:disabled { cursor: default; }
 .row--entry .entry__time { padding-top: 2px; }
 .row--entry svg { margin-top: 1px; flex: none; }
 .row__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* ---------- Export ---------- */
+.date-input { font-size: 18px; }
+.export-summary { display: flex; flex-direction: column; gap: 4px; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.export-summary__range { font-size: var(--fs-date); font-variant-numeric: tabular-nums; }
+.export-fallback { text-align: center; margin-top: -8px; }
+.btn-export { margin-top: 4px; }

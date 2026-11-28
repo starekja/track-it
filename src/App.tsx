@@ -10,6 +10,7 @@ import { ProjektForm } from './screens/ProjektForm'
 import { PracovisteForm } from './screens/PracovisteForm'
 import { Den } from './screens/Den'
 import { UpravitZaznam } from './screens/UpravitZaznam'
+import { Export } from './screens/Export'
 import { hideToast, useGlobalToast } from './lib/toast'
 
 function screenFor(path: string): { el: ReactNode; tab?: 'pracuj' | 'analyzuj' } {
@@ -21,6 +22,8 @@ function screenFor(path: string): { el: ReactNode; tab?: 'pracuj' | 'analyzuj' }
   if ((m = path.match(/^\/den\/(\d{4})-(\d{2})-(\d{2})$/)))
     return { el: <Den key={path} day={new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))} /> }
   if ((m = path.match(/^\/zaznam\/(\d+)$/))) return { el: <UpravitZaznam key={path} id={Number(m[1])} /> }
+  if ((m = path.match(/^\/export\/(\d{4})-(\d{2})$/)))
+    return { el: <Export key={path} month={new Date(Number(m[1]), Number(m[2]) - 1, 1)} /> }
   if (path === '/nastav') return { el: <Nastav /> }
   if (path === '/pridat') return { el: <PridatZaznam /> }
   if (path === '/analyzuj') return { el: <Analyzuj />, tab: 'analyzuj' }
