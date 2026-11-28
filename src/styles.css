@@ -363,3 +363,32 @@ button:disabled { cursor: default; }
 }
 .entry--editable:active { background: var(--surface); transition: background 300ms ease-in; }
 .entries__hint { padding-top: 8px; font-size: var(--fs-small); }
+.sheet__titlerow { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: -4px; }
+.sheet__titlerow .sheet__title { margin-top: 0; min-width: 0; }
+.sheet__trash { flex: none; margin-right: -10px; }
+.timeline__end { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--ink); }
+.timeline__label--end { color: var(--ink); font-weight: 500; }
+
+/* ---------- Analyzuj: přepínač Měsíc / Rok ---------- */
+.segmented {
+  align-self: center; display: inline-flex; border: 1px solid var(--ink); border-radius: var(--radius-pill); padding: 3px; gap: 2px;
+}
+.segmented__item {
+  height: 36px; min-width: 88px; padding: 0 16px; border: none; border-radius: var(--radius-pill);
+  background: transparent; color: var(--ink); font-size: var(--fs-pill);
+  transition: background var(--dur), color var(--dur);
+}
+.segmented__item--on { background: var(--ink); color: var(--on-ink); }
+.analyzuj > .segmented { margin-bottom: -8px; }
+
+/* ---------- Roční pohled ---------- */
+.year-month { gap: 12px; min-height: 48px; }
+.year-month__name { width: 76px; flex: none; }
+.year-month__bar { flex: 1; position: relative; height: 8px; min-width: 40px; }
+.year-month__fond { position: absolute; left: 0; top: 0; bottom: 0; background: var(--line); }
+.year-month__done { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); }
+.year-month__value { font-size: 14px; min-width: 96px; text-align: right; }
+.year-month--future { color: var(--ink-muted); }
+.year-month--now .year-month__name { font-weight: 600; }
+.quarters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.card--quiet { border-color: var(--line); }

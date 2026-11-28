@@ -136,6 +136,7 @@ export function Pracuj() {
       project={editing.projectId ? projectMap.get(editing.projectId) : undefined}
       workplaces={workplaces}
       onDone={(saved) => { setEditing(null); if (saved) setToast({ id: Date.now(), text: 'Záznam upraven' }) }}
+      onDeleted={(copy) => { setEditing(null); setToast({ id: Date.now(), text: 'Záznam smazán', onUndo: () => { db.entries.add(copy) } }) }}
     />
   )
 

@@ -84,7 +84,7 @@ Obrazovka má tři stavy **[UX]**:
 - Tlačítka ostatních projektů → dialog s poznámkou, Potvrdit / Zrušit (viz flow 2)
 - Tlačítko **Ukončit práci**
 
-**Úprava ukončeného záznamu z Pracuj (stavy A i B)** *(rozhodnuto po fázi 8)*: podržení řádku v seznamu „Dnes“ (0,5 s) otevře spodní panel. V něm jde změnit **pracoviště** a upravit nebo přidat **poznámku**. Běžící záznam se takhle neupravuje. Čas a projekt se mění přes Analyzuj (flow 7).
+**Úprava ukončeného záznamu z Pracuj (stavy A i B)** *(rozhodnuto po fázi 8)*: podržení řádku v seznamu „Dnes“ (0,5 s) otevře spodní panel. V něm jde změnit **pracoviště** a upravit nebo přidat **poznámku**. Ikona **koše** vpravo nahoře záznam smaže (toast „Zpět“). Běžící záznam se takhle neupravuje. Čas a projekt se mění přes Analyzuj (flow 7).
 
 **C) Prázdný stav (první spuštění) [UX]**
 - Žádný projekt → text „Začni založením prvního projektu“ + tlačítko do Nastav → Projekty
@@ -109,6 +109,7 @@ Obrazovka má tři stavy **[UX]**:
   - *Rozhodnuto (fáze 5):* hodiny po **projektech a pracovištích** jsou v čase **přítomnosti**, oběd se z nich **neodečítá**. Jejich součet proto může být vyšší než „odpracováno“ (to je čistý čas).
 - Přesčasy: aktuální saldo, konec čtvrtletí, kolik se proplatí, když si je nevyberu.
 - Přehled nepřítomností (dovolená, lékař, nemoc) za měsíc.
+- **[po fázi 8] Přepínač Měsíc / Rok.** Rok: odpracováno vs. roční fond, 12 měsíců s pruhy (klik → měsíc), přesčasy Q1–Q4, nepřítomnosti, projekty a pracoviště za rok, export celého roku.
 - **Export CSV** → výběr období → **Sdílet** (systémové menu iOS, Web Share API) → Mail. Záložní varianta: stažení souboru.
   - Příjemce: já sám (pro vlastní evidenci, otevírám v Excelu).
   - Sloupce: datum, typ, projekt, pracoviště, od, do, hodiny (desetinně), poznámka.
@@ -156,6 +157,7 @@ Vzor: minimalistický monochromatický styl, „papír a inkoust“. Hodně bíl
 ### Komponenty
 
 - **Časová osa dne** (Pracuj, pod velkým časem): vodorovný pruh přes celou šířku, rozsah pracovního dne.
+  - *Rozhodnuto po fázi 8:* osa **začíná prvním záznamem dne** (bez záznamu 8:00) a **končí ve chvíli splněného úvazku** (čistá práce + oběd, např. 7:12 → 15:42). Plánovaný konec je zvýrazněný popisek. Při práci déle se osa prodlouží a plánovaný konec zůstane vyznačený čárkou.
   - Odpracovaný čas = plná černá
   - Oběd / odečtená pauza = šrafování (diagonální černé čárky)
   - Přepnutí projektu = tenká svislá mezera

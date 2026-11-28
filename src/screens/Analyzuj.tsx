@@ -3,25 +3,18 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { addDays, addMonths, endOfMonth, format, startOfMonth } from 'date-fns'
 import { cs } from 'date-fns/locale'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { db, DEFAULT_SETTINGS, TYPE_LABELS, type EntryType, type Settings } from '../db/db'
+import { db, DEFAULT_SETTINGS, TYPE_LABELS, type Settings } from '../db/db'
 import { quarterBalance, quarterOf } from '../lib/overtime'
 import { MonthCalendar } from '../components/MonthCalendar'
-import { formatHours } from '../lib/day'
-import { monthFondMs, monthStats, type AbsenceSummary } from '../lib/month'
+import { monthFondMs, monthStats } from '../lib/month'
 import { useNow } from '../lib/useNow'
 import { go } from '../router'
+import { AnalyzujRok } from './AnalyzujRok'
+import { ABSENCE_ORDER, absenceText, balanceText, ExportButton, h, ProjectsSection, signed, ViewToggle } from './AnalyzujParts'
 
-// Naposledy zobrazený měsíc – po návratu ze seznamu dne zůstane stejný
+// Naposledy zobrazený měsíc a pohled – po návratu ze seznamu dne zůstanou stejné
 let rememberedMonth: Date | null = null
-
-// Náhradní volno sem nepatří – čerpá se z přesčasů, ukazuje se v kartě Přesčasy
-const ABSENCE_ORDER: EntryType[] = ['vacation', 'doctor', 'sick']
-const days = (n: number) => `${n} ${n === 1 ? 'den' : n <= 4 ? 'dny' : 'dní'}`
-const h = (ms: number) => `${formatHours(ms)} h`
-const signed = (ms: number) => {
-  const v = formatHours(Math.abs(ms))
-  return v === '0' ? '0 h' : `${ms > 0 ? '+' : '−'}${v} h`
-}
+let rememberedView: 'month' | 'year' = 'month'
 
 function OvertimeCard({ month, settings, now }: { month: Date; settings: Settings; now: Date }) {
   const q = quarterOf(month)
@@ -32,31 +25,21 @@ function OvertimeCard({ month, settings, now }: { month: Date; settings: Setting
   const first = useLiveQuery(() => db.entries.orderBy('start').first().then((e) => e?.start ?? null))
   if (!entries || first === undefined) return <div className="card" />
   const b = quarterBalance(entries, q, settings, now, first)
-  const end = format(q.end, 'd. M.')
-  let sub: string
-  if (b.state === 'future') sub = 'Čtvrtletí ještě nezačalo'
-  else if (b.state === 'past') sub = b.balanceMs > 0 ? `Proplaceno k ${end}` : b.balanceMs < 0 ? `Chybělo k ${end}` : `Uzavřeno ${end}`
-  else sub = b.balanceMs > 0 ? `Nevybrané se proplatí ${end}` : b.balanceMs < 0 ? `Chybí do fondu, čtvrtletí končí ${end}` : `Čtvrtletí končí ${end}`
   return (
     <div className="card">
       <span className="card__label">Přesčasy Q{q.index}{q.start.getFullYear() !== now.getFullYear() ? ` ${q.start.getFullYear()}` : ''}</span>
       <span className="card__value">{signed(b.balanceMs)}</span>
-      <span className="card__sub">{sub}{b.compLeaveMs > 0 ? ` · vybráno NV ${h(b.compLeaveMs)}` : ''}</span>
+      <span className="card__sub">{balanceText(b, q)}{b.compLeaveMs > 0 ? ` · vybráno NV ${h(b.compLeaveMs)}` : ''}</span>
     </div>
   )
-}
-
-function absenceText(a: AbsenceSummary) {
-  const parts: string[] = []
-  if (a.fullDays) parts.push(days(a.fullDays))
-  if (a.partialMs) parts.push(h(a.partialMs))
-  return parts.join(' + ')
 }
 
 export function Analyzuj() {
   const now = useNow(60_000)
   const [month, setMonthState] = useState(() => rememberedMonth ?? startOfMonth(now))
   const setMonth = (m: Date) => { rememberedMonth = m; setMonthState(m) }
+  const [view, setViewState] = useState(rememberedView)
+  const setView = (v: 'month' | 'year') => { rememberedView = v; setViewState(v); window.scrollTo(0, 0) }
 
   const settings = useLiveQuery(() => db.settings.get('settings')) ?? DEFAULT_SETTINGS
   const projects = useLiveQuery(() => db.projects.toArray())
@@ -72,15 +55,33 @@ export function Analyzuj() {
 
   if (!projects || !workplaces || !entries) return <main className="screen" />
 
+  if (view === 'year') {
+    return (
+      <main className="screen analyzuj">
+        <ViewToggle view={view} onChange={setView} />
+        <AnalyzujRok
+          year={month.getFullYear()}
+          month={month}
+          onYearChange={(y) => setMonth(new Date(y, month.getMonth(), 1))}
+          onOpenMonth={(m) => { setMonth(m); setView('month') }}
+          settings={settings}
+          projectMap={projectMap}
+          workplaceMap={workplaceMap}
+          now={now}
+        />
+      </main>
+    )
+  }
+
   const stats = monthStats(entries, month, settings, now)
   const fond = monthFondMs(month, settings)
-  const projectRows = [...stats.projects].sort((a, b) => b[1] - a[1])
-  const workplaceRows = [...stats.workplaces].sort((a, b) => b[1] - a[1])
   const absenceRows = ABSENCE_ORDER.filter((t) => stats.absences[t])
   const monthName = format(month, 'LLLL', { locale: cs })
 
   return (
     <main className="screen analyzuj">
+      <ViewToggle view={view} onChange={setView} />
+
       <div className="month-head">
         <button className="icon-btn month-head__prev" aria-label="Předchozí měsíc" onClick={() => setMonth(addMonths(month, -1))}>
           <ChevronLeft size={22} strokeWidth={1.5} />
@@ -125,39 +126,15 @@ export function Analyzuj() {
         </div>
       </div>
 
-      <section className="section">
-        <h2 className="h2">Projekty</h2>
-        <div className="list">
-          {projectRows.length === 0 && <div className="row muted">V tomto měsíci žádná práce</div>}
-          {projectRows.map(([id, ms]) => {
-            const p = projectMap.get(id)
-            return (
-              <div key={id} className="row">
-                {p && <span className="dot" style={{ background: p.color }} />}
-                <span className="row__main"><span className="row__name">{p?.name ?? 'Smazaný projekt'}</span></span>
-                <span className="row__value">{h(ms)}</span>
-              </div>
-            )
-          })}
-        </div>
-        {workplaceRows.length > 0 && (
-          <div className="tags">
-            {workplaceRows.map(([id, ms]) => (
-              <span key={id} className="tag tag--lg">{workplaceMap.get(id)?.name ?? 'Pracoviště'} {h(ms)}</span>
-            ))}
-          </div>
-        )}
-        {projectRows.length > 0 && (
-          <span className="hint">Projekty a pracoviště v čase přítomnosti, bez odečtu oběda.</span>
-        )}
-      </section>
+      <ProjectsSection
+        projects={stats.projects}
+        workplaces={stats.workplaces}
+        projectMap={projectMap}
+        workplaceMap={workplaceMap}
+        empty="V tomto měsíci žádná práce"
+      />
 
-      <button className="btn-main btn-export" onClick={() => go(`/export/${format(month, 'yyyy-MM')}`)}>
-        <span className="btn-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" /></svg>
-          Exportovat a sdílet CSV
-        </span>
-      </button>
+      <ExportButton onClick={() => go(`/export/${format(month, 'yyyy-MM')}`)} />
     </main>
   )
 }

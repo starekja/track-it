@@ -1,14 +1,17 @@
 import { useState } from 'react'
+import { Trash2 } from 'lucide-react'
 import { db, TYPE_LABELS, type Entry, type Project, type Workplace } from '../db/db'
 import { formatClock } from '../lib/time'
 import { Sheet } from './Sheet'
 
-/** Rychlá úprava ukončeného záznamu z Pracuj (podržení řádku): pracoviště a poznámka. */
-export function EntryEditSheet({ entry, project, workplaces, onDone }: {
+/** Rychlá úprava ukončeného záznamu z Pracuj (podržení řádku): pracoviště, poznámka, smazání. */
+export function EntryEditSheet({ entry, project, workplaces, onDone, onDeleted }: {
   entry: Entry
   project?: Project
   workplaces: Workplace[]
   onDone: (saved: boolean) => void
+  /** Po smazání: dostane kopii záznamu, aby šel vrátit (toast Zpět). */
+  onDeleted: (copy: Entry) => void
 }) {
   const [workplaceId, setWorkplaceId] = useState(entry.workplaceId)
   const [note, setNote] = useState(entry.note ?? '')
@@ -25,10 +28,21 @@ export function EntryEditSheet({ entry, project, workplaces, onDone }: {
     onDone(true)
   }
 
+  const remove = async () => {
+    const copy = { ...entry }
+    await db.entries.delete(entry.id)
+    onDeleted(copy)
+  }
+
   return (
     <Sheet
       labelId="edit-title"
       onClose={() => onDone(false)}
+      action={
+        <button className="icon-btn sheet__trash" aria-label="Smazat záznam" onClick={remove}>
+          <Trash2 size={22} strokeWidth={1.5} />
+        </button>
+      }
       title={<span className="sheet__project">{isWork && <span className="dot" style={{ background: project?.color }} />}{name}</span>}
     >
       <p className="sheet__text">{formatClock(entry.start)}–{entry.end ? formatClock(entry.end) : 'teď'}</p>

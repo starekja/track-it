@@ -10,21 +10,22 @@ import { showToast } from '../lib/toast'
 import { shareFile } from '../lib/share'
 import { go } from '../router'
 
-type Period = 'month' | 'quarter' | 'custom'
+type Period = 'month' | 'quarter' | 'year' | 'custom'
 
 const ymd = (d: Date) => format(d, 'yyyy-MM-dd')
 const parse = (v: string) => { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d) }
 
 /** Flow 5: Export CSV → výběr období → Sdílet (Web Share API), záložně stažení souboru. */
-export function Export({ month }: { month: Date }) {
+export function Export({ month, initialPeriod = 'month' }: { month: Date; initialPeriod?: Period }) {
   const q = quarterOf(month)
-  const [period, setPeriod] = useState<Period>('month')
+  const [period, setPeriod] = useState<Period>(initialPeriod)
   const [customFrom, setCustomFrom] = useState(ymd(startOfMonth(month)))
   const [customTo, setCustomTo] = useState(ymd(endOfMonth(month)))
 
   const [from, to] = useMemo((): [Date, Date] => {
     if (period === 'month') return [startOfMonth(month), endOfMonth(month)]
     if (period === 'quarter') return [q.start, q.end]
+    if (period === 'year') return [new Date(month.getFullYear(), 0, 1), new Date(month.getFullYear(), 11, 31)]
     return [parse(customFrom), parse(customTo)]
   }, [period, month, q.start, q.end, customFrom, customTo])
   const valid = !isNaN(from.getTime()) && !isNaN(to.getTime()) && from <= to
@@ -43,7 +44,9 @@ export function Export({ month }: { month: Date }) {
     ? `track-it_${format(month, 'yyyy-MM')}.csv`
     : period === 'quarter'
       ? `track-it_${q.start.getFullYear()}-Q${q.index}.csv`
-      : `track-it_${ymd(from)}_${ymd(to)}.csv`
+      : period === 'year'
+        ? `track-it_${month.getFullYear()}.csv`
+        : `track-it_${ymd(from)}_${ymd(to)}.csv`
 
   const share = async () => {
     if (!entries || !projects || !workplaces || !valid) return
@@ -64,6 +67,9 @@ export function Export({ month }: { month: Date }) {
           </button>
           <button className={`pill ${period === 'quarter' ? 'pill--on' : ''}`} aria-pressed={period === 'quarter'} onClick={() => setPeriod('quarter')}>
             Q{q.index} {q.start.getFullYear()}
+          </button>
+          <button className={`pill ${period === 'year' ? 'pill--on' : ''}`} aria-pressed={period === 'year'} onClick={() => setPeriod('year')}>
+            Rok {month.getFullYear()}
           </button>
           <button className={`pill ${period === 'custom' ? 'pill--on' : ''}`} aria-pressed={period === 'custom'} onClick={() => setPeriod('custom')}>
             Vlastní

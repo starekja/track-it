@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_SETTINGS, type Entry, type EntryType } from '../db/db'
 import { easterSunday, holidayName, holidaysOfYear, isWorkingDay } from './holidays'
-import { HOUR, MIN, ceilToMinute, workDaySummary } from './time'
+import { HOUR, MIN, ceilToMinute, formatClock, workDaySummary } from './time'
+import { timelineRange } from './timeline'
+import { yearStats } from './year'
 import { dayStats, formatHours } from './day'
 import { monthFondMs, monthStats } from './month'
 import { quarterBalance, quarterOf } from './overtime'
@@ -239,5 +241,57 @@ describe('Navázání ručního záznamu', () => {
   })
   it('celá minuta zůstane', () => {
     expect(ceilToMinute(at(2026, 11, 27, 13, 4)).getTime()).toBe(at(2026, 11, 27, 13, 4).getTime())
+  })
+})
+
+describe('Časová osa dne', () => {
+  const now = at(2026, 11, 27, 10)
+  it('bez záznamu začíná v 8:00 a končí 16:30', () => {
+    const r = timelineRange([], S, now)
+    expect(formatClock(r.from)).toBe('8:00')
+    expect(formatClock(r.plannedEnd)).toBe('16:30')
+    expect(r.to.getTime()).toBe(r.plannedEnd.getTime())
+  })
+  it('začíná prvním záznamem dne, konec = splněný úvazek (8 h + oběd)', () => {
+    const r = timelineRange([entry('work', new Date(2026, 10, 27, 7, 12, 40), null)], S, now)
+    expect(formatClock(r.from)).toBe('7:12')
+    expect(formatClock(r.plannedEnd)).toBe('15:42')
+    expect(r.labels.map(formatClock)).toEqual(['7:12', '10:00', '12:00', '14:00', '15:42'])
+  })
+  it('pozdní začátek posune i konec', () => {
+    const r = timelineRange([entry('work', at(2026, 11, 27, 9, 30), at(2026, 11, 27, 10))], S, now)
+    expect(formatClock(r.plannedEnd)).toBe('18:00')
+  })
+  it('první záznam může být i nepřítomnost', () => {
+    const r = timelineRange([entry('doctor', at(2026, 11, 27, 7), at(2026, 11, 27, 8))], S, now)
+    expect(formatClock(r.from)).toBe('7:00')
+  })
+  it('práce přes plánovaný konec osu prodlouží, plánovaný konec zůstane', () => {
+    const late = at(2026, 11, 27, 18, 10)
+    const r = timelineRange([entry('work', at(2026, 11, 27, 8), null)], S, late)
+    expect(formatClock(r.plannedEnd)).toBe('16:30')
+    expect(formatClock(r.to)).toBe('18:30')
+    expect(r.labels.map(formatClock)).toContain('18:30')
+  })
+  it('úvazek pod hranicí oběda → bez oběda', () => {
+    const r = timelineRange([], { ...S, dailyNetHours: 6 }, now)
+    expect(formatClock(r.plannedEnd)).toBe('14:00')
+  })
+})
+
+describe('Souhrn roku', () => {
+  it('fond 2026 = 250 pracovních dnů × 8 h (261 Po–Pá − 11 svátků ve všední den), součet měsíců sedí', () => {
+    const list = [
+      entry('work', at(2026, 3, 2, 8), at(2026, 3, 2, 16, 30), { projectId: 1, workplaceId: 1 }),
+      entry('vacation', at(2026, 7, 1, 8), at(2026, 7, 1, 16)),
+      entry('vacation', at(2026, 7, 2, 8), at(2026, 7, 2, 16)),
+    ]
+    const y = yearStats(list, 2026, S, at(2027, 1, 10))
+    expect(y.fondMs).toBe(250 * 8 * HOUR)
+    expect(y.months).toHaveLength(12)
+    expect(y.totalMs).toBe(24 * HOUR)
+    expect(y.months[2].totalMs).toBe(8 * HOUR)
+    expect(y.absences.vacation?.fullDays).toBe(2)
+    expect(y.projects.get(1)).toBe(8.5 * HOUR)
   })
 })
