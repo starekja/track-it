@@ -1,8 +1,126 @@
+import { useMemo, useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { addDays, addMonths, endOfMonth, format, startOfMonth } from 'date-fns'
+import { cs } from 'date-fns/locale'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { db, DEFAULT_SETTINGS, TYPE_LABELS, type EntryType } from '../db/db'
+import { MonthCalendar } from '../components/MonthCalendar'
+import { formatHours } from '../lib/day'
+import { monthFondMs, monthStats, type AbsenceSummary } from '../lib/month'
+import { useNow } from '../lib/useNow'
+import { go } from '../router'
+
+// Naposledy zobrazený měsíc – po návratu ze seznamu dne zůstane stejný
+let rememberedMonth: Date | null = null
+
+const ABSENCE_ORDER: EntryType[] = ['vacation', 'doctor', 'sick', 'comp_leave']
+const days = (n: number) => `${n} ${n === 1 ? 'den' : n <= 4 ? 'dny' : 'dní'}`
+const h = (ms: number) => `${formatHours(ms)} h`
+
+function absenceText(a: AbsenceSummary) {
+  const parts: string[] = []
+  if (a.fullDays) parts.push(days(a.fullDays))
+  if (a.partialMs) parts.push(h(a.partialMs))
+  return parts.join(' + ')
+}
+
 export function Analyzuj() {
+  const now = useNow(60_000)
+  const [month, setMonthState] = useState(() => rememberedMonth ?? startOfMonth(now))
+  const setMonth = (m: Date) => { rememberedMonth = m; setMonthState(m) }
+
+  const settings = useLiveQuery(() => db.settings.get('settings')) ?? DEFAULT_SETTINGS
+  const projects = useLiveQuery(() => db.projects.toArray())
+  const workplaces = useLiveQuery(() => db.workplaces.toArray())
+  const first = startOfMonth(month)
+  const entries = useLiveQuery(
+    () => db.entries.where('start').between(addDays(first, -1), addDays(endOfMonth(first), 1), true, false).toArray(),
+    [first.getTime()],
+  )
+
+  const projectMap = useMemo(() => new Map((projects ?? []).map((p) => [p.id, p])), [projects])
+  const workplaceMap = useMemo(() => new Map((workplaces ?? []).map((w) => [w.id, w])), [workplaces])
+
+  if (!projects || !workplaces || !entries) return <main className="screen" />
+
+  const stats = monthStats(entries, month, settings, now)
+  const fond = monthFondMs(month, settings)
+  const projectRows = [...stats.projects].sort((a, b) => b[1] - a[1])
+  const workplaceRows = [...stats.workplaces].sort((a, b) => b[1] - a[1])
+  const absenceRows = ABSENCE_ORDER.filter((t) => stats.absences[t])
+  const monthName = format(month, 'LLLL', { locale: cs })
+
   return (
-    <main className="screen">
-      <h1 className="h1">Analyzuj</h1>
-      <p className="placeholder">Kalendář a souhrny přijdou ve fázi 5.</p>
+    <main className="screen analyzuj">
+      <div className="month-head">
+        <button className="icon-btn month-head__prev" aria-label="Předchozí měsíc" onClick={() => setMonth(addMonths(month, -1))}>
+          <ChevronLeft size={22} strokeWidth={1.5} />
+        </button>
+        <div className="month-head__title">
+          <span className="h1">{monthName.charAt(0).toUpperCase() + monthName.slice(1)}</span>
+          <span className="label">{format(month, 'yyyy')}</span>
+        </div>
+        <button className="icon-btn month-head__next" aria-label="Další měsíc" onClick={() => setMonth(addMonths(month, 1))}>
+          <ChevronRight size={22} strokeWidth={1.5} />
+        </button>
+      </div>
+
+      <div className="month-total">
+        <div className="month-total__row">
+          <span className="month-total__big">{h(stats.totalMs)}</span>
+          <span className="label">z fondu {h(fond)}</span>
+        </div>
+        <div className="progress"><div style={{ width: `${fond ? Math.min(100, (stats.totalMs / fond) * 100) : 0}%` }} /></div>
+      </div>
+
+      <MonthCalendar
+        variant="lines"
+        month={month}
+        selected={now}
+        onSelect={(d) => go(`/den/${format(d, 'yyyy-MM-dd')}`)}
+        projects={projectMap}
+        settings={settings}
+        now={now}
+      />
+
+      <div className="cards">
+        <div className="card">
+          <span className="card__label">Nepřítomnosti</span>
+          <span className="card__value">{h(stats.absenceMs)}</span>
+          <span className="card__sub">
+            {absenceRows.length === 0
+              ? 'Žádné'
+              : absenceRows.map((t) => `${TYPE_LABELS[t]} ${absenceText(stats.absences[t]!)}`).join(', ')}
+          </span>
+        </div>
+      </div>
+
+      <section className="section">
+        <h2 className="h2">Projekty</h2>
+        <div className="list">
+          {projectRows.length === 0 && <div className="row muted">V tomto měsíci žádná práce</div>}
+          {projectRows.map(([id, ms]) => {
+            const p = projectMap.get(id)
+            return (
+              <div key={id} className="row">
+                {p && <span className="dot" style={{ background: p.color }} />}
+                <span className="row__main"><span className="row__name">{p?.name ?? 'Smazaný projekt'}</span></span>
+                <span className="row__value">{h(ms)}</span>
+              </div>
+            )
+          })}
+        </div>
+        {workplaceRows.length > 0 && (
+          <div className="tags">
+            {workplaceRows.map(([id, ms]) => (
+              <span key={id} className="tag tag--lg">{workplaceMap.get(id)?.name ?? 'Pracoviště'} {h(ms)}</span>
+            ))}
+          </div>
+        )}
+        {projectRows.length > 0 && (
+          <span className="hint">Projekty a pracoviště v čase přítomnosti, bez odečtu oběda.</span>
+        )}
+      </section>
     </main>
   )
 }

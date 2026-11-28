@@ -13,9 +13,12 @@ const WEEKDAYS = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne']
  * Kalendář měsíce: u každého dne hodiny (čistá práce + nepřítomnosti) a tečky projektů.
  * Víkendy a svátky šedě. Stejná komponenta poslouží i na Analyzuj.
  */
-export function MonthCalendar({ month, onMonthChange, selected, onSelect, projects, settings, now }: {
+export function MonthCalendar({ month, onMonthChange, selected, onSelect, projects, settings, now, variant = 'compact' }: {
   month: Date
-  onMonthChange: (m: Date) => void
+  /** Bez onMonthChange se hlavička s měsícem neukazuje (Analyzuj má vlastní). */
+  onMonthChange?: (m: Date) => void
+  /** compact = formulář „+“, lines = Analyzuj (řádky oddělené linkou) */
+  variant?: 'compact' | 'lines'
   selected: Date | null
   onSelect: (d: Date) => void
   projects: Map<number, Project>
@@ -33,28 +36,31 @@ export function MonthCalendar({ month, onMonthChange, selected, onSelect, projec
     const lead = (first.getDay() + 6) % 7 // pondělí = 0
     const days: (Date | null)[] = Array(lead).fill(null)
     for (let d = first; d <= last; d = addDays(d, 1)) days.push(d)
+    while (days.length % 7) days.push(null) // dorovnat poslední týden (linky přes celou šířku)
     return days
   }, [first.getTime()])
 
   const title = format(month, 'LLLL yyyy', { locale: cs })
 
   return (
-    <div className="cal">
-      <div className="cal__head">
-        <span className="cal__title">{title.charAt(0).toUpperCase() + title.slice(1)}</span>
-        <div className="cal__nav">
-          <button className="cal__arrow" aria-label="Předchozí měsíc" onClick={() => onMonthChange(addMonths(month, -1))}>
-            <ChevronLeft size={20} strokeWidth={1.5} />
-          </button>
-          <button className="cal__arrow" aria-label="Další měsíc" onClick={() => onMonthChange(addMonths(month, 1))}>
-            <ChevronRight size={20} strokeWidth={1.5} />
-          </button>
+    <div className={`cal cal--${variant}`}>
+      {onMonthChange && (
+        <div className="cal__head">
+          <span className="cal__title">{title.charAt(0).toUpperCase() + title.slice(1)}</span>
+          <div className="cal__nav">
+            <button className="cal__arrow" aria-label="Předchozí měsíc" onClick={() => onMonthChange(addMonths(month, -1))}>
+              <ChevronLeft size={20} strokeWidth={1.5} />
+            </button>
+            <button className="cal__arrow" aria-label="Další měsíc" onClick={() => onMonthChange(addMonths(month, 1))}>
+              <ChevronRight size={20} strokeWidth={1.5} />
+            </button>
+          </div>
         </div>
-      </div>
+      )}
       <div className="cal__grid cal__weekdays">
         {WEEKDAYS.map((w) => <span key={w}>{w}</span>)}
       </div>
-      <div className="cal__grid">
+      <div className="cal__grid cal__days">
         {cells.map((d, i) => {
           if (!d) return <span key={`e${i}`} />
           const stats = entries ? dayStats(entries, d, settings, now) : null

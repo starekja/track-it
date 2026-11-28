@@ -300,3 +300,38 @@ button:disabled { cursor: default; }
 .saved__hint { font-size: var(--fs-label); }
 .saved__actions { margin-top: auto; }
 .btn-icon { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.toast--low { bottom: calc(env(safe-area-inset-bottom) + 16px); }
+
+/* ---------- Analyzuj ---------- */
+.analyzuj { gap: 24px; }
+.month-head { display: flex; justify-content: space-between; align-items: center; }
+.month-head__prev { justify-content: flex-start; }
+.month-head__next { justify-content: flex-end; }
+.month-head__title { display: flex; flex-direction: column; align-items: center; }
+.month-total { display: flex; flex-direction: column; gap: 10px; }
+.month-total__row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.month-total__big { font-size: 56px; font-weight: 300; letter-spacing: -1.5px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.cal--lines .cal__days { border-top: 1px solid var(--line); row-gap: 0; }
+.cal--lines .cal__days > * { border-bottom: 1px solid var(--line); }
+.cal--lines .cal__day { height: 54px; border-radius: 0; gap: 3px; }
+.cal--lines .cal__sub { font-size: 11px; }
+
+.cards { display: flex; gap: 12px; }
+.card {
+  flex: 1; min-width: 0; border: 1px solid var(--ink); border-radius: var(--radius-card); padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.card__label { font-size: 13px; color: var(--ink-muted); }
+.card__value { font-size: 28px; font-weight: 300; font-variant-numeric: tabular-nums; }
+.card__sub { font-size: var(--fs-small); color: var(--ink-muted); }
+
+.row__value { font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 2px; }
+.tag--lg { height: auto; padding: 3px 10px; }
+
+/* ---------- Seznam záznamů dne (flow 7) ---------- */
+.row--entry { align-items: flex-start; padding: 12px 0; }
+.row--entry .entry__time { padding-top: 2px; }
+.row--entry svg { margin-top: 1px; flex: none; }
+.row__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

@@ -101,6 +101,7 @@ Obrazovka má tři stavy **[UX]**:
 - Kalendář měsíce: hodiny a barvy projektů v každém dni, české svátky vyznačené.
 - **[UX]** Klik na den → seznam záznamů dne → **upravit / smazat**. V původním návrhu úprava existujících záznamů chyběla.
 - Souhrny za měsíc: odpracováno vs. fond, hodiny po projektech, hodiny po pracovištích.
+  - *Rozhodnuto (fáze 5):* hodiny po **projektech a pracovištích** jsou v čase **přítomnosti**, oběd se z nich **neodečítá**. Jejich součet proto může být vyšší než „odpracováno“ (to je čistý čas).
 - Přesčasy: aktuální saldo, konec čtvrtletí, kolik se proplatí, když si je nevyberu.
 - Přehled nepřítomností (dovolená, lékař, nemoc) za měsíc.
 - **Export CSV** → výběr období → **Sdílet** (systémové menu iOS, Web Share API) → Mail. Záložní varianta: stažení souboru.
