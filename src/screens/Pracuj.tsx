@@ -1,24 +1,232 @@
-import { format } from 'date-fns'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { addDays, format, startOfDay } from 'date-fns'
 import { cs } from 'date-fns/locale'
 import { Settings as Gear } from 'lucide-react'
+import { db, DEFAULT_SETTINGS, type Entry, type Project } from '../db/db'
+import { startWork, stopWork, switchProject, undoStop, undoSwitch, updateNote } from '../db/timer'
+import { formatClock, formatDuration, formatElapsed, overlapMs, workDaySummary } from '../lib/time'
+import { useNow } from '../lib/useNow'
+import { Timeline } from '../components/Timeline'
+import { EntryList } from '../components/EntryList'
+import { Toast, type ToastData } from '../components/Toast'
+import { PlusIcon } from '../components/TabBar'
 import { go } from '../router'
 
-// Fáze 1: jen hlavička. Stavy A/B/C přijdou ve fázi 2.
-export function Pracuj() {
-  const now = new Date()
+const byName = (a: Project, b: Project) => a.name.localeCompare(b.name, 'cs')
+
+function Header({ now }: { now: Date }) {
   const day = format(now, 'EEEE', { locale: cs })
   return (
-    <main className="screen">
-      <div className="top">
-        <div className="top__titles">
-          <span className="h1">{day.charAt(0).toUpperCase() + day.slice(1)}</span>
-          <span className="date">{format(now, 'd. MMMM', { locale: cs })}</span>
-        </div>
-        <button className="icon-btn" aria-label="Nastavení" onClick={() => go('/nastav')}>
-          <Gear size={24} strokeWidth={1.5} />
-        </button>
+    <div className="top">
+      <div className="top__titles">
+        <span className="h1">{day.charAt(0).toUpperCase() + day.slice(1)}</span>
+        <span className="date">{format(now, 'd. MMMM', { locale: cs })}</span>
       </div>
-      <p className="placeholder">Timer a výběr projektu přijdou ve fázi 2.</p>
+      <button className="icon-btn" aria-label="Nastavení" onClick={() => go('/nastav')}>
+        <Gear size={24} strokeWidth={1.5} />
+      </button>
+    </div>
+  )
+}
+
+/** Sbalená poznámka: řádek „+ Přidat poznámku“, po klepnutí textové pole. */
+function NoteField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [open, setOpen] = useState(false)
+  if (!open) {
+    return (
+      <button className={`note-toggle ${value ? 'note-toggle--filled' : ''}`} onClick={() => setOpen(true)}>
+        {!value && <PlusIcon size={18} />}
+        <span>{value || 'Přidat poznámku'}</span>
+      </button>
+    )
+  }
+  return (
+    <input
+      className="input note-input"
+      autoFocus
+      value={value}
+      placeholder="Poznámka"
+      enterKeyHint="done"
+      onChange={(e) => onChange(e.target.value)}
+      onBlur={() => setOpen(false)}
+      onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }}
+    />
+  )
+}
+
+export function Pracuj() {
+  const now = useNow(1000)
+  const dayKey = startOfDay(now).getTime()
+
+  const settings = useLiveQuery(() => db.settings.get('settings')) ?? DEFAULT_SETTINGS
+  const projects = useLiveQuery(() => db.projects.toArray())
+  const workplaces = useLiveQuery(() => db.workplaces.toArray())
+  const running = useLiveQuery(() => db.entries.filter((e) => e.end === null).first().then((e) => e ?? null))
+  // Záznamy, které zasahují do dneška (včetně běžícího)
+  const todayEntries = useLiveQuery(async () => {
+    const from = new Date(dayKey)
+    const to = addDays(from, 1)
+    const list = await db.entries.where('start').between(addDays(from, -1), to, true, false).toArray()
+    return list.filter((e: Entry) => e.end === null || e.end > from)
+  }, [dayKey])
+
+  const [projectId, setProjectId] = useState<number | null>(null)
+  const [workplaceId, setWorkplaceId] = useState<number | null>(null)
+  const [note, setNote] = useState('')
+  const [runningNote, setRunningNote] = useState('')
+  const [toast, setToast] = useState<ToastData | null>(null)
+  const closeToast = useCallback(() => setToast(null), [])
+
+  const projectMap = useMemo(() => new Map((projects ?? []).map((p) => [p.id, p])), [projects])
+  const workplaceMap = useMemo(() => new Map((workplaces ?? []).map((w) => [w.id, w])), [workplaces])
+  const activeProjects = useMemo(() => (projects ?? []).filter((p) => !p.archived).sort(byName), [projects])
+  const activeWorkplaces = useMemo(() => (workplaces ?? []).filter((w) => !w.archived), [workplaces])
+
+  // Předvybrat naposledy použité pracoviště
+  useEffect(() => {
+    if (workplaceId !== null && activeWorkplaces.some((w) => w.id === workplaceId)) return
+    const last = activeWorkplaces.find((w) => w.id === settings.lastWorkplaceId)
+    setWorkplaceId((last ?? activeWorkplaces[0])?.id ?? null)
+  }, [activeWorkplaces, settings.lastWorkplaceId, workplaceId])
+
+  // Zrušit výběr projektu, který mezitím zmizel (archivace)
+  useEffect(() => {
+    if (projectId !== null && !activeProjects.some((p) => p.id === projectId)) setProjectId(null)
+  }, [activeProjects, projectId])
+
+  // Poznámka běžícího záznamu
+  const runningId = running?.id
+  useEffect(() => { setRunningNote(running?.note ?? '') }, [runningId])
+
+  if (!projects || !workplaces || running === undefined || !todayEntries) return <main className="screen" />
+
+  const summary = workDaySummary(todayEntries, now, settings, now)
+
+  const start = async () => {
+    if (projectId === null || workplaceId === null) return
+    await startWork(projectId, workplaceId, note)
+    setNote('')
+    setProjectId(null)
+    setToast(null)
+  }
+
+  const stop = async () => {
+    const id = await stopWork()
+    if (id) setToast({ id: Date.now(), text: 'Ukončeno', onUndo: () => undoStop(id) })
+  }
+
+  const doSwitch = async (pid: number) => {
+    const { prevId, newId } = await switchProject(pid)
+    setToast({ id: Date.now(), text: 'Přepnuto', onUndo: () => undoSwitch(prevId, newId) })
+  }
+
+  // ---------- C) Prázdný stav ----------
+  if (!running && activeProjects.length === 0) {
+    return (
+      <main className="screen screen--work">
+        <Header now={now} />
+        <div className="empty">
+          <p className="empty__text">Začni založením prvního projektu</p>
+          <button className="btn-main" onClick={() => go('/nastav/projekt/novy')}>Založit projekt</button>
+        </div>
+      </main>
+    )
+  }
+
+  // ---------- B) Běží timer ----------
+  if (running) {
+    const p = running.projectId ? projectMap.get(running.projectId) : undefined
+    const w = running.workplaceId ? workplaceMap.get(running.workplaceId) : undefined
+    const elapsed = formatElapsed(overlapMs(running, running.start, now, now))
+    const others = activeProjects.filter((x) => x.id !== running.projectId)
+
+    return (
+      <main className="screen screen--work">
+        <Header now={now} />
+
+        <div className="clock">
+          <span className="running-label"><span className="dot" /><span>BĚŽÍ · {p?.name ?? 'Projekt'}</span></span>
+          <span className="clock__big">{elapsed.main}<span className="clock__sec">:{elapsed.seconds}</span></span>
+          <span className="clock__sub">Dnes celkem {formatDuration(summary.netMs)}{w ? ` · ${w.name}` : ''}</span>
+        </div>
+
+        <Timeline entries={todayEntries} settings={settings} now={now} />
+
+        <EntryList entries={todayEntries} projects={projectMap} workplaces={workplaceMap} totalMs={summary.netMs} />
+
+        {others.length > 0 && (
+          <div className="section">
+            <span className="label">Přepnout na</span>
+            <div className="pills">
+              {others.map((x) => (
+                <button key={x.id} className="pill" onClick={() => doSwitch(x.id)}>
+                  <span className="dot" style={{ background: x.color }} />{x.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <NoteField value={runningNote} onChange={(v) => { setRunningNote(v); updateNote(running.id, v) }} />
+
+        <button className="btn-main" onClick={stop}>Ukončit práci</button>
+        <Toast toast={toast} onClose={closeToast} />
+      </main>
+    )
+  }
+
+  // ---------- A) Nic neběží ----------
+  const hasWorkToday = todayEntries.some((e) => e.type === 'work')
+  return (
+    <main className="screen">
+      <Header now={now} />
+
+      <div className="clock clock--idle">
+        <span className="clock__big">{formatClock(now)}</span>
+        <span className="clock__sub">
+          Dnes {hasWorkToday ? '' : 'zatím '}{formatDuration(summary.netMs)} · fond {formatDuration(settings.dailyNetHours * 3_600_000)}
+        </span>
+      </div>
+
+      <Timeline entries={todayEntries} settings={settings} now={now} />
+
+      <div className="section">
+        <span className="label">Projekt</span>
+        <div className="pills">
+          {activeProjects.map((x) => {
+            const on = x.id === projectId
+            return (
+              <button key={x.id} className={`pill ${on ? 'pill--on' : ''}`} aria-pressed={on} onClick={() => setProjectId(on ? null : x.id)}>
+                <span className="dot" style={{ background: on ? 'var(--on-ink)' : x.color }} />{x.name}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      <div className="section">
+        <span className="label">Pracoviště</span>
+        <div className="pills">
+          {activeWorkplaces.map((x) => (
+            <button key={x.id} className={`pill ${x.id === workplaceId ? 'pill--on' : ''}`} aria-pressed={x.id === workplaceId} onClick={() => setWorkplaceId(x.id)}>
+              {x.name}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <NoteField value={note} onChange={setNote} />
+
+      <button className="btn-main" disabled={projectId === null || workplaceId === null} onClick={start}>
+        Začít pracovat
+      </button>
+
+      {hasWorkToday && (
+        <EntryList entries={todayEntries} projects={projectMap} workplaces={workplaceMap} totalMs={summary.netMs} />
+      )}
+
+      <Toast toast={toast} onClose={closeToast} />
     </main>
   )
 }

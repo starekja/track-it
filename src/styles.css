@@ -139,3 +139,84 @@ button:disabled { cursor: default; }
 }
 
 .placeholder { color: var(--ink-muted); padding: 24px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+/* ---------- Pracuj ---------- */
+.screen--work { gap: 18px; }
+.clock { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.clock--idle { gap: 4px; padding-top: 8px; }
+.clock__big {
+  font-size: var(--fs-display); font-weight: 300; letter-spacing: -2px; line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.clock__sec { font-size: 32px; color: var(--ink-muted); letter-spacing: 0; }
+.clock__sub { font-size: var(--fs-label); color: var(--ink-muted); text-align: center; }
+.running-label {
+  font-size: 13px; font-weight: 500; color: var(--accent);
+  display: flex; align-items: center; gap: 6px; max-width: 100%;
+}
+.running-label span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.running-label .dot { background: var(--accent); }
+
+.empty { display: flex; flex-direction: column; gap: 20px; padding-top: 32px; }
+.empty__text { font-size: var(--fs-date); }
+
+/* Poznámka (sbalená) */
+.note-toggle {
+  height: 44px; border: none; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  background: transparent; color: var(--ink-muted); font-size: var(--fs-pill); text-align: left; padding: 0;
+  display: flex; align-items: center; gap: 8px; width: 100%;
+}
+.note-toggle span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-toggle--filled { color: var(--ink); }
+.note-input { border-top: 1px solid var(--line); }
+
+/* ---------- Časová osa ---------- */
+.timeline { display: flex; flex-direction: column; gap: 6px; }
+.timeline__bar { position: relative; height: var(--timeline-h); background: var(--line); }
+.timeline__work { position: absolute; top: 0; bottom: 0; background: var(--ink); }
+.timeline__work--switch { border-left: 2px solid var(--bg); }
+.timeline__lunch {
+  position: absolute; top: 0; bottom: 0;
+  background: repeating-linear-gradient(135deg, rgba(17,17,17,.45) 0 1.5px, var(--bg) 1.5px 5px);
+}
+.timeline__now { position: absolute; top: -6px; bottom: -6px; width: 2px; margin-left: -1px; background: var(--accent); }
+.timeline__labels {
+  position: relative; height: 16px; font-size: var(--fs-small); color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.timeline__labels span { position: absolute; top: 0; white-space: nowrap; }
+.timeline__tagrow { position: relative; height: 22px; }
+.now-tag {
+  position: absolute; top: 0; background: var(--accent); color: var(--on-ink);
+  font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: var(--radius-pill); letter-spacing: .5px;
+}
+
+/* ---------- Záznamy dne ---------- */
+.entries { display: flex; flex-direction: column; }
+.entries__head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 6px; }
+.entries__total { font-size: var(--fs-label); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.entry {
+  border-top: 1px solid var(--line); padding: 12px 0;
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+}
+.entry:last-child { border-bottom: 1px solid var(--line); }
+.entry__main { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.entry__name { display: flex; align-items: center; gap: 8px; font-size: var(--fs-body); }
+.entry__note { font-size: 13px; color: var(--ink-muted); }
+.entry__time { font-size: var(--fs-label); color: var(--ink-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.entry__time--running { color: var(--accent); }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed; z-index: 20; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px);
+  width: calc(100% - 2 * var(--pad-x)); max-width: 432px;
+  background: var(--ink); color: var(--on-ink); border-radius: var(--radius-card);
+  min-height: 52px; padding: 0 8px 0 20px; display: flex; align-items: center; justify-content: space-between;
+  font-size: 15px; animation: toast-in var(--dur) ease-out;
+}
+.toast__undo {
+  height: 44px; padding: 0 12px; border: none; background: transparent; color: var(--on-ink);
+  font-weight: 600; font-size: 15px; text-decoration: underline; text-underline-offset: 3px;
+}
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
