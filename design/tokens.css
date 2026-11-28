@@ -1,0 +1,46 @@
+/* Track-it – design tokens (zdroj: mockup Track-it) */
+:root {
+  /* Barvy */
+  --bg: #EFEFED;          /* pozadí aplikace */
+  --surface: #F7F7F5;     /* plochy, spodní lišta, dialogy */
+  --ink: #111111;         /* text, hlavní tlačítka, vybrané pilulky */
+  --ink-muted: #6B6B6B;   /* sekundární text, neaktivní položky lišty */
+  --ink-disabled: #9A9A9A;/* víkendy, svátky v kalendáři */
+  --line: #D9D9D6;        /* oddělovače, budoucí část časové osy */
+  --accent: #C43D22;      /* jediný akcent: TEĎ, běžící timer, chyby */
+  --on-ink: #FFFFFF;      /* text na černé */
+  --overlay: rgba(17, 17, 17, .45); /* ztmavení pod dialogem */
+
+  /* Barvy projektů (jen tečky 8 px / 6 px v kalendáři) */
+  --project-1: #111111;
+  --project-2: #5C5C5C;
+  --project-3: #9A9A9A;
+  --project-4: #3E5C76;
+  --project-5: #6B7F5A;
+  --project-6: #A0785A;
+  --project-7: #7A5C7A;
+  --project-8: #B89B3E;
+
+  /* Typografie */
+  --font: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --fs-display: 72px;  /* velký čas, weight 300, tabular-nums */
+  --fs-h1: 24px;       /* nadpis obrazovky, weight 600 */
+  --fs-h2: 22px;       /* nadpis sekce (Dnes, Projekty), weight 600 */
+  --fs-date: 20px;     /* datum pod nadpisem, weight 400 */
+  --fs-button: 17px;   /* hlavní tlačítko, weight 500 */
+  --fs-body: 16px;
+  --fs-pill: 15px;
+  --fs-label: 14px;    /* popisky sekcí (Projekt, Pracoviště), muted */
+  --fs-small: 12px;    /* štítky, spodní lišta */
+
+  /* Rozměry */
+  --pad-x: 24px;           /* vodorovné odsazení obrazovky */
+  --gap-section: 20px;     /* mezera mezi sekcemi */
+  --pill-h: 44px;          /* výška pilulek – vždy */
+  --button-h: 56px;        /* výška hlavního tlačítka */
+  --radius-card: 16px;
+  --radius-pill: 999px;
+  --tabbar-h: 88px;
+  --timeline-h: 18px;
+  --dur: 180ms;            /* přechody */
+}

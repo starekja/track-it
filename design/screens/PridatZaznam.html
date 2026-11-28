@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Přidat záznam – Track-it mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#111}a:hover{color:#6B6B6B}
+button,input{font-family:inherit}
+</style>
+</head>
+<body style="background:#d6d6d3">
+<div style="width: 390px; height: 1120px; box-sizing: border-box; background: #EFEFED; color: #111111; font-family: Inter, -apple-system, 'Helvetica Neue', Arial, sans-serif; padding: 48px 24px 32px; display: flex; flex-direction: column; gap: 22px">
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center">
+    <a href="Main.html" style="justify-self: start; height: 44px; display: flex; align-items: center; font-size: 16px; color: #6B6B6B; text-decoration: none">Zrušit</a>
+    <span style="justify-self: center; font-size: 17px; font-weight: 600; white-space: nowrap">Nový záznam</span>
+    <span></span>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span style="font-size: 20px; font-weight: 600">Listopad 2026</span>
+      <div style="display: flex">
+        <button aria-label="Předchozí měsíc" style="width: 44px; height: 36px; border: none; background: transparent; color: #111111; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+        <button aria-label="Další měsíc" style="width: 44px; height: 36px; border: none; background: transparent; color: #111111; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); font-size: 12px; color: #6B6B6B; text-align: center">
+      <span>Po</span><span>Út</span><span>St</span><span>Čt</span><span>Pá</span><span>So</span><span>Ne</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px">
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums"></span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums"></span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums"></span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums"></span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums"></span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums"></span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums"></span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums"></span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums"></span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums"></span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums"></span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums"></span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #9A9A9A">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">1</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums"></span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">2</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums">8</span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">3</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums">8,5</span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">4</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums">8</span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">5</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums">8</span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">6</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums">7,5</span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #9A9A9A">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">7</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums"></span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #9A9A9A">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">8</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums"></span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">9</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums">8</span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">10</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums">8,5</span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">11</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums">8,5</span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">12</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums">8</span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">13</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums">dov.</span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #9A9A9A">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">14</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums"></span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #9A9A9A">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">15</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums"></span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">16</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums">8</span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #9A9A9A">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">17</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums">svátek</span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">18</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums">8</span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">19</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums">8,5</span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">20</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums">8</span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #9A9A9A">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">21</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums"></span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #9A9A9A">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">22</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums"></span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">23</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums">8</span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">24</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums">8</span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">25</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums">8</span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">26</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums">8,5</span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: #111111; color: #FFFFFF">
+          <span style="font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums">27</span>
+          <span style="font-size: 10px; color: #FFFFFF; font-variant-numeric: tabular-nums">0 h</span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #9A9A9A">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">28</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums"></span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #9A9A9A">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">29</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums"></span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums">30</span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums"></span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums"></span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums"></span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums"></span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums"></span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums"></span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums"></span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums"></span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums"></span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums"></span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums"></span>
+        </div>
+      
+        <div style="height: 42px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; color: #111111">
+          <span style="font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums"></span>
+          <span style="font-size: 10px; color: #6B6B6B; font-variant-numeric: tabular-nums"></span>
+        </div>
+      
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <span style="font-size: 14px; color: #6B6B6B">Typ</span>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <button style="height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #111111; background: #111111; color: #FFFFFF; font-size: 15px">Práce</button>
+      <button style="height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #111111; background: transparent; color: #111111; font-size: 15px">Dovolená</button>
+      <button style="height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #111111; background: transparent; color: #111111; font-size: 15px">Lékař</button>
+      <button style="height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #111111; background: transparent; color: #111111; font-size: 15px">Nemoc</button>
+      <button style="height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #111111; background: transparent; color: #111111; font-size: 15px">Náhradní volno</button>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <span style="font-size: 14px; color: #6B6B6B">Projekt</span>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <button style="height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #111111; background: transparent; color: #111111; font-size: 15px; display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #111111"></span>Ovladače interiéru</button>
+      <button style="height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #111111; background: #111111; color: #FFFFFF; font-size: 15px; display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #FFFFFF"></span>Haptika</button>
+      <button style="height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #111111; background: transparent; color: #111111; font-size: 15px; display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #6B7F5A"></span>Inovace</button>
+      <button style="height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #111111; background: transparent; color: #111111; font-size: 15px; display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #A0785A"></span>Režie</button>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <span style="font-size: 14px; color: #6B6B6B">Pracoviště</span>
+    <div style="display: flex; gap: 8px">
+      <button style="height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid #111111; background: transparent; color: #111111; font-size: 15px">Homeoffice</button>
+      <button style="height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid #111111; background: #111111; color: #FFFFFF; font-size: 15px">Kancelář</button>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <span style="font-size: 14px; color: #6B6B6B">Čas · pátek 27. 11.</span>
+    <div style="display: flex; align-items: center; gap: 12px">
+      <label style="flex: 1; border: 1px solid #111111; border-radius: 16px; padding: 8px 16px; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 12px; color: #6B6B6B">Od</span>
+        <input type="time" value="08:00" style="border: none; background: transparent; font-size: 24px; font-weight: 300; color: #111111; padding: 0; font-variant-numeric: tabular-nums">
+      </label>
+      <span style="color: #6B6B6B">–</span>
+      <label style="flex: 1; border: 1px solid #111111; border-radius: 16px; padding: 8px 16px; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 12px; color: #6B6B6B">Do</span>
+        <input type="time" value="12:00" style="border: none; background: transparent; font-size: 24px; font-weight: 300; color: #111111; padding: 0; font-variant-numeric: tabular-nums">
+      </label>
+    </div>
+    <span style="font-size: 13px; color: #6B6B6B">= 4 h čisté práce (oběd se neodečítá, záznam je kratší než 6 h)</span>
+  </div>
+
+  <label style="display: flex; flex-direction: column; gap: 10px">
+    <span style="font-size: 14px; color: #6B6B6B">Poznámka</span>
+    <input type="text" placeholder="Volitelné" style="height: 48px; border: none; border-bottom: 1px solid #D9D9D6; background: transparent; font-size: 16px; color: #111111; padding: 0">
+  </label>
+
+  <a href="ZaznamUlozen.html" style="height: 56px; border-radius: 999px; background: #111111; color: #FFFFFF; font-size: 17px; font-weight: 500; display: flex; align-items: center; justify-content: center; text-decoration: none">Uložit záznam</a>
+</div>
+</body>
+</html>
