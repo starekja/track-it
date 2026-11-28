@@ -342,3 +342,13 @@ button:disabled { cursor: default; }
 .export-summary__range { font-size: var(--fs-date); font-variant-numeric: tabular-nums; }
 .export-fallback { text-align: center; margin-top: -8px; }
 .btn-export { margin-top: 4px; }
+
+/* ---------- Nastav: pracovní doba ---------- */
+.setting { flex-wrap: wrap; cursor: text; }
+.setting__value { display: flex; align-items: center; gap: 6px; }
+.setting__input {
+  width: 64px; height: 44px; border: none; border-bottom: 1px solid var(--line); background: transparent;
+  text-align: right; font-size: var(--fs-body); font-variant-numeric: tabular-nums; outline: none; border-radius: 0; padding: 0;
+}
+.setting__input:focus { border-bottom-color: var(--ink); }
+.setting__error { width: 100%; }

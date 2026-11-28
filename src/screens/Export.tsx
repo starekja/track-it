@@ -7,23 +7,13 @@ import { FormBar } from '../components/FormBar'
 import { buildCsv, decimalHours } from '../lib/csv'
 import { quarterOf } from '../lib/overtime'
 import { showToast } from '../lib/toast'
+import { shareFile } from '../lib/share'
 import { go } from '../router'
 
 type Period = 'month' | 'quarter' | 'custom'
 
 const ymd = (d: Date) => format(d, 'yyyy-MM-dd')
 const parse = (v: string) => { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d) }
-
-function download(file: File) {
-  const url = URL.createObjectURL(file)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = file.name
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
 
 /** Flow 5: Export CSV → výběr období → Sdílet (Web Share API), záložně stažení souboru. */
 export function Export({ month }: { month: Date }) {
@@ -58,17 +48,8 @@ export function Export({ month }: { month: Date }) {
   const share = async () => {
     if (!entries || !projects || !workplaces || !valid) return
     const csv = buildCsv(entries, new Map(projects.map((p) => [p.id, p])), new Map(workplaces.map((w) => [w.id, w])))
-    const file = new File([csv], fileName, { type: 'text/csv' })
-    if (navigator.canShare?.({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], title: fileName })
-        return
-      } catch (err) {
-        if ((err as Error).name === 'AbortError') return // zavřel sdílení
-      }
-    }
-    download(file)
-    showToast('Soubor stažen')
+    const result = await shareFile(new File([csv], fileName, { type: 'text/csv' }))
+    if (result === 'downloaded') showToast('Soubor stažen')
   }
 
   return (

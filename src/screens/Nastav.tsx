@@ -5,6 +5,7 @@ import { db } from '../db/db'
 import { FormBar } from '../components/FormBar'
 import { PlusIcon } from '../components/TabBar'
 import { go } from '../router'
+import { BackupSection, WorkHoursSection } from './NastavSections'
 
 interface Item { id: number; name: string; archived: boolean; color?: string }
 
@@ -82,6 +83,9 @@ export function Nastav() {
           onAdd={() => go('/nastav/pracoviste/novy')}
         />
       </section>
+
+      <WorkHoursSection />
+      <BackupSection />
     </main>
   )
 }
