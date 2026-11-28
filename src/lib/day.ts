@@ -19,8 +19,10 @@ export const dayFondMs = (day: Date, settings: Settings) => (isWorkingDay(day) ?
 
 export interface DayStats {
   workNetMs: number // čistá práce (po odečtení oběda)
-  absenceMs: number // nepřítomnosti (započítávají se jako odpracované, bez oběda)
-  totalMs: number // započteno do fondu
+  absenceMs: number // dovolená, lékař, nemoc (započítávají se jako odpracované, bez oběda)
+  compLeaveMs: number // náhradní volno (čerpá se z přesčasů, do odpracovaného se nepočítá)
+  totalMs: number // započteno do fondu = práce + nepřítomnosti
+  filledMs: number // vyplněno ve dni = totalMs + náhradní volno (kalendář, „X h z 8 h“)
   projectIds: number[] // projekty dne v pořadí prvního záznamu
   label: string | null // krátký popisek místo hodin (např. „dov.“)
 }
@@ -32,7 +34,9 @@ export function dayStats(entries: Entry[], day: Date, settings: Settings, now: D
   const inDay = entries.filter((e) => overlapMs(e, from, to, now) > 0)
   const work = workDaySummary(inDay, from, settings, now)
   const absences = inDay.filter((e) => isAbsence(e.type))
-  const absenceMs = absences.reduce((s, e) => s + overlapMs(e, from, to, now), 0)
+  const sum = (list: Entry[]) => list.reduce((s, e) => s + overlapMs(e, from, to, now), 0)
+  const absenceMs = sum(absences.filter((e) => e.type !== 'comp_leave'))
+  const compLeaveMs = sum(absences.filter((e) => e.type === 'comp_leave'))
 
   const projectIds: number[] = []
   for (const e of [...inDay].sort((a, b) => a.start.getTime() - b.start.getTime())) {
@@ -45,7 +49,8 @@ export function dayStats(entries: Entry[], day: Date, settings: Settings, now: D
     label = ABSENCE_SHORT[absences[0].type]
   }
 
-  return { workNetMs: work.netMs, absenceMs, totalMs: work.netMs + absenceMs, projectIds, label }
+  const totalMs = work.netMs + absenceMs
+  return { workNetMs: work.netMs, absenceMs, compLeaveMs, totalMs, filledMs: totalMs + compLeaveMs, projectIds, label }
 }
 
 /** Hodiny desetinně s čárkou: 8 · 8,5 · 2,5 */

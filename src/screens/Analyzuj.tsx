@@ -3,7 +3,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { addDays, addMonths, endOfMonth, format, startOfMonth } from 'date-fns'
 import { cs } from 'date-fns/locale'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { db, DEFAULT_SETTINGS, TYPE_LABELS, type EntryType } from '../db/db'
+import { db, DEFAULT_SETTINGS, TYPE_LABELS, type EntryType, type Settings } from '../db/db'
+import { quarterBalance, quarterOf } from '../lib/overtime'
 import { MonthCalendar } from '../components/MonthCalendar'
 import { formatHours } from '../lib/day'
 import { monthFondMs, monthStats, type AbsenceSummary } from '../lib/month'
@@ -13,9 +14,37 @@ import { go } from '../router'
 // Naposledy zobrazený měsíc – po návratu ze seznamu dne zůstane stejný
 let rememberedMonth: Date | null = null
 
-const ABSENCE_ORDER: EntryType[] = ['vacation', 'doctor', 'sick', 'comp_leave']
+// Náhradní volno sem nepatří – čerpá se z přesčasů, ukazuje se v kartě Přesčasy
+const ABSENCE_ORDER: EntryType[] = ['vacation', 'doctor', 'sick']
 const days = (n: number) => `${n} ${n === 1 ? 'den' : n <= 4 ? 'dny' : 'dní'}`
 const h = (ms: number) => `${formatHours(ms)} h`
+const signed = (ms: number) => {
+  const v = formatHours(Math.abs(ms))
+  return v === '0' ? '0 h' : `${ms > 0 ? '+' : '−'}${v} h`
+}
+
+function OvertimeCard({ month, settings, now }: { month: Date; settings: Settings; now: Date }) {
+  const q = quarterOf(month)
+  const entries = useLiveQuery(
+    () => db.entries.where('start').between(addDays(q.start, -1), addDays(q.end, 1), true, false).toArray(),
+    [q.start.getTime()],
+  )
+  const first = useLiveQuery(() => db.entries.orderBy('start').first().then((e) => e?.start ?? null))
+  if (!entries || first === undefined) return <div className="card" />
+  const b = quarterBalance(entries, q, settings, now, first)
+  const end = format(q.end, 'd. M.')
+  let sub: string
+  if (b.state === 'future') sub = 'Čtvrtletí ještě nezačalo'
+  else if (b.state === 'past') sub = b.balanceMs > 0 ? `Proplaceno k ${end}` : b.balanceMs < 0 ? `Chybělo k ${end}` : `Uzavřeno ${end}`
+  else sub = b.balanceMs > 0 ? `Nevybrané se proplatí ${end}` : b.balanceMs < 0 ? `Chybí do fondu, čtvrtletí končí ${end}` : `Čtvrtletí končí ${end}`
+  return (
+    <div className="card">
+      <span className="card__label">Přesčasy Q{q.index}{q.start.getFullYear() !== now.getFullYear() ? ` ${q.start.getFullYear()}` : ''}</span>
+      <span className="card__value">{signed(b.balanceMs)}</span>
+      <span className="card__sub">{sub}{b.compLeaveMs > 0 ? ` · vybráno NV ${h(b.compLeaveMs)}` : ''}</span>
+    </div>
+  )
+}
 
 function absenceText(a: AbsenceSummary) {
   const parts: string[] = []
@@ -84,6 +113,7 @@ export function Analyzuj() {
       />
 
       <div className="cards">
+        <OvertimeCard month={month} settings={settings} now={now} />
         <div className="card">
           <span className="card__label">Nepřítomnosti</span>
           <span className="card__value">{h(stats.absenceMs)}</span>

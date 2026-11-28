@@ -34,6 +34,9 @@ Osobní aplikace na evidenci odpracovaných hodin na projektech. Jediný uživat
   - *Rozhodnuto (fáze 4):* **celý den** jde zadat jen do **prázdného dne**. Když už den má záznamy, aplikace odmítne a nabídne čas Od–Do. Celý den se ukládá jako 8:00 + denní úvazek.
 - **Přesčasy**: saldo = (práce + nepřítomnosti) − fond. Období = **kalendářní čtvrtletí**. Co si do konce čtvrtletí nevyberu, se proplatí a saldo se vynuluje.
 - **Vybrání přesčasu [UX]**: eviduje se jako typ záznamu „Náhradní volno“, který snižuje saldo.
+  - *Fáze 6:* náhradní volno **vyplní den** (kalendář „NV“, den je kompletní), ale **nepočítá se do odpracovaného**, takže saldo sníží. Na Analyzuj je v kartě Přesčasy, ne v Nepřítomnostech.
+  - *Rozhodnuto (fáze 6):* budoucí dny se do salda nepočítají. **Dnešek** se počítá, **jen když je navrch** (odpracováno > fond dne).
+  - *Fáze 6:* saldo se počítá až **od prvního záznamu v aplikaci**, aby první čtvrtletí po instalaci neukázalo falešný schodek.
 
 ## 5. Datový model
 

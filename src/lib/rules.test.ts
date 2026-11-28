@@ -4,6 +4,8 @@ import { easterSunday, holidayName, holidaysOfYear, isWorkingDay } from './holid
 import { HOUR, MIN, workDaySummary } from './time'
 import { dayStats, formatHours } from './day'
 import { monthFondMs, monthStats } from './month'
+import { quarterBalance, quarterOf } from './overtime'
+import { addDays, isSameDay } from 'date-fns'
 
 const S = DEFAULT_SETTINGS
 let nextId = 1
@@ -132,5 +134,100 @@ describe('Formát hodin', () => {
     expect(formatHours(8 * HOUR)).toBe('8')
     expect(formatHours(8.5 * HOUR)).toBe('8,5')
     expect(formatHours(2 * HOUR + 31 * MIN)).toBe('2,5')
+  })
+})
+
+describe('Přesčasy po čtvrtletích', () => {
+  // Q4 2026: říjen 168 h, listopad 160 h, prosinec 168 h
+  const q4 = quarterOf(at(2026, 11, 28))
+  const work = (d: Date, h1: number, m1: number, h2: number, m2: number) =>
+    entry('work', at(d.getFullYear(), d.getMonth() + 1, d.getDate(), h1, m1), at(d.getFullYear(), d.getMonth() + 1, d.getDate(), h2, m2), { projectId: 1, workplaceId: 1 })
+  // Celé čtvrtletí 8:00–16:30 v každý pracovní den (= přesně fond)
+  const fullQuarter = (until: Date) => {
+    const list: Entry[] = []
+    for (let d = q4.start; d <= until; d = addDays(d, 1)) if (isWorkingDay(d)) list.push(work(d, 8, 0, 16, 30))
+    return list
+  }
+
+  it('čtvrtletí podle data', () => {
+    expect(q4.index).toBe(4)
+    expect(ymd(q4.start)).toEqual([2026, 10, 1])
+    expect(ymd(q4.end)).toEqual([2026, 12, 31])
+    expect(quarterOf(at(2026, 3, 31)).index).toBe(1)
+    expect(quarterOf(at(2026, 4, 1)).index).toBe(2)
+  })
+
+  it('celé uplynulé čtvrtletí přesně podle fondu = saldo 0, fond 496 h', () => {
+    const b = quarterBalance(fullQuarter(q4.end), q4, S, at(2027, 1, 5))
+    expect(b.state).toBe('past')
+    expect(b.fondMs).toBe((168 + 160 + 168) * HOUR)
+    expect(b.balanceMs).toBe(0)
+  })
+
+  it('hodina navíc = +1 h, chybějící den = −8 h', () => {
+    const list = fullQuarter(q4.end)
+    list.push(work(at(2026, 10, 3), 9, 0, 10, 0)) // sobota, fond 0
+    const b1 = quarterBalance(list, q4, S, at(2027, 1, 5))
+    expect(b1.balanceMs).toBe(1 * HOUR)
+    const b2 = quarterBalance(list.filter((e) => !isSameDay(e.start, at(2026, 10, 5))), q4, S, at(2027, 1, 5))
+    expect(b2.balanceMs).toBe(-7 * HOUR)
+  })
+
+  it('dovolená, lékař a nemoc se počítají jako odpracované', () => {
+    const list = fullQuarter(q4.end).filter((e) => !isSameDay(e.start, at(2026, 10, 5)) && !isSameDay(e.start, at(2026, 10, 6)))
+    list.push(entry('vacation', at(2026, 10, 5, 8), at(2026, 10, 5, 16)))
+    list.push(entry('sick', at(2026, 10, 6, 8), at(2026, 10, 6, 12)))
+    list.push(entry('work', at(2026, 10, 6, 12), at(2026, 10, 6, 16), { projectId: 1 }))
+    expect(quarterBalance(list, q4, S, at(2027, 1, 5)).balanceMs).toBe(0)
+  })
+
+  it('náhradní volno snižuje saldo', () => {
+    const list = fullQuarter(q4.end).filter((e) => !isSameDay(e.start, at(2026, 10, 5)))
+    list.push(entry('comp_leave', at(2026, 10, 5, 8), at(2026, 10, 5, 16)))
+    const b = quarterBalance(list, q4, S, at(2027, 1, 5))
+    expect(b.balanceMs).toBe(-8 * HOUR)
+    expect(b.compLeaveMs).toBe(8 * HOUR)
+  })
+
+  it('budoucí dny se nepočítají', () => {
+    const list = fullQuarter(at(2026, 11, 27))
+    list.push(entry('vacation', at(2026, 12, 14, 8), at(2026, 12, 14, 16))) // plánovaná dovolená
+    const b = quarterBalance(list, q4, S, at(2026, 11, 28, 10))
+    expect(b.state).toBe('current')
+    expect(b.balanceMs).toBe(0)
+    expect(b.fondMs).toBe((168 + 152) * HOUR) // říjen + listopad bez pondělí 30. 11. (budoucí)
+  })
+
+  it('dnešek se počítá, jen když je navrch', () => {
+    const base = fullQuarter(at(2026, 11, 27))
+    const now = at(2026, 11, 30, 18) // pondělí 30. 11.
+    // ráno nic: saldo neklesne
+    expect(quarterBalance(base, q4, S, now).balanceMs).toBe(0)
+    // 4 h: pořád pod fondem, nepočítá se
+    expect(quarterBalance([...base, work(at(2026, 11, 30), 8, 0, 12, 0)], q4, S, now).balanceMs).toBe(0)
+    // 9,5 h přítomnosti = 9 h čisté práce → +1 h
+    expect(quarterBalance([...base, work(at(2026, 11, 30), 8, 0, 17, 30)], q4, S, now).balanceMs).toBe(1 * HOUR)
+  })
+
+  it('budoucí čtvrtletí má saldo 0', () => {
+    const b = quarterBalance([], quarterOf(at(2027, 2, 1)), S, at(2026, 11, 28))
+    expect(b.state).toBe('future')
+    expect(b.balanceMs).toBe(0)
+  })
+})
+
+describe('Přesčasy od prvního záznamu', () => {
+  const q4 = quarterOf(at(2026, 11, 1))
+  it('dny před prvním záznamem se nepočítají', () => {
+    const list = [entry('work', at(2026, 11, 26, 8), at(2026, 11, 26, 17, 30), { projectId: 1 })]
+    const b = quarterBalance(list, q4, S, at(2026, 11, 26, 20), at(2026, 11, 26))
+    expect(b.fondMs).toBe(8 * HOUR)
+    expect(b.balanceMs).toBe(1 * HOUR)
+  })
+  it('bez záznamů je saldo 0', () => {
+    expect(quarterBalance([], q4, S, at(2026, 11, 26), null).balanceMs).toBe(0)
+  })
+  it('čtvrtletí před prvním záznamem má saldo 0', () => {
+    expect(quarterBalance([], quarterOf(at(2026, 8, 1)), S, at(2026, 11, 26), at(2026, 11, 2)).balanceMs).toBe(0)
   })
 })

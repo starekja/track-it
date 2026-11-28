@@ -40,9 +40,9 @@ export function Den({ day }: { day: Date }) {
       <div className="section">
         <div className="saved__day">
           <span className="label">{holiday ?? (fond === 0 ? 'Víkend' : 'Pracovní den')}</span>
-          <span className="entries__total">{formatDuration(stats.totalMs)}{fond > 0 ? ` z ${formatDuration(fond)}` : ''}</span>
+          <span className="entries__total">{formatDuration(stats.filledMs)}{fond > 0 ? ` z ${formatDuration(fond)}` : ''}</span>
         </div>
-        {fond > 0 && <div className="progress"><div style={{ width: `${Math.min(100, (stats.totalMs / fond) * 100)}%` }} /></div>}
+        {fond > 0 && <div className="progress"><div style={{ width: `${Math.min(100, (stats.filledMs / fond) * 100)}%` }} /></div>}
       </div>
 
       <div className="list">

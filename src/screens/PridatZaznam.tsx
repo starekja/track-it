@@ -34,7 +34,7 @@ function Saved({ entryId, day, settings, projects, workplaces, onNext }: {
   const now = new Date()
   const stats = dayStats(dayEntries, day, settings, now)
   const fond = dayFondMs(day, settings)
-  const remaining = fond - stats.totalMs
+  const remaining = fond - stats.filledMs
   const complete = remaining <= 0
   const sorted = [...dayEntries].sort((a, b) => a.start.getTime() - b.start.getTime())
   const lastEnd = sorted.reduce<Date | null>((m, e) => (e.end && (!m || e.end > m) ? e.end : m), null)
@@ -64,11 +64,11 @@ function Saved({ entryId, day, settings, projects, workplaces, onNext }: {
         <div className="saved__day">
           <span className="date saved__daytitle">{dayTitle.charAt(0).toUpperCase() + dayTitle.slice(1)}</span>
           <span className="entries__total">
-            {formatDuration(stats.totalMs)}{fond > 0 ? ` z ${formatDuration(fond)}` : ''}
+            {formatDuration(stats.filledMs)}{fond > 0 ? ` z ${formatDuration(fond)}` : ''}
           </span>
         </div>
         {fond > 0 && (
-          <div className="progress"><div style={{ width: `${Math.min(100, (stats.totalMs / fond) * 100)}%` }} /></div>
+          <div className="progress"><div style={{ width: `${Math.min(100, (stats.filledMs / fond) * 100)}%` }} /></div>
         )}
         <div className="saved__list">
           {sorted.map((e) => (

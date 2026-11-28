@@ -87,7 +87,9 @@ export function EntryForm({ day, settings, projects, workplaces, initial, onSave
         ? `= ${formatDuration(added)} čisté práce (den má přes ${settings.lunchThresholdHours} h, odečítá se oběd ${settings.lunchMinutes} min)`
         : `= ${formatDuration(added)} čisté práce (oběd se neodečítá, den má nejvýš ${settings.lunchThresholdHours} h)`
     } else {
-      hint = `= ${formatDuration(end.getTime() - start.getTime())} (${TYPE_LABELS[type].toLowerCase()} se započítává jako odpracované)`
+      hint = type === 'comp_leave'
+        ? `= ${formatDuration(end.getTime() - start.getTime())} (čerpá se z přesčasů, sníží saldo)`
+        : `= ${formatDuration(end.getTime() - start.getTime())} (${TYPE_LABELS[type].toLowerCase()} se započítává jako odpracované)`
     }
   }
 

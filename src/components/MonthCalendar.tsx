@@ -67,7 +67,7 @@ export function MonthCalendar({ month, onMonthChange, selected, onSelect, projec
           const holiday = holidayName(d)
           const off = isWeekend(d) || !!holiday
           const isSel = selected && isSameDay(d, selected)
-          const sub = stats?.label ?? (stats && stats.totalMs > 0 ? formatHours(stats.totalMs) : holiday ? 'svátek' : '')
+          const sub = stats?.label ?? (stats && stats.filledMs > 0 ? formatHours(stats.filledMs) : holiday ? 'svátek' : '')
           return (
             <button
               key={d.getDate()}
