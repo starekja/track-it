@@ -159,7 +159,7 @@ Vzor: minimalistický monochromatický styl, „papír a inkoust“. Hodně bíl
 ### Komponenty
 
 - **Časová osa dne** (Pracuj, pod velkým časem): vodorovný pruh přes celou šířku, rozsah pracovního dne.
-  - *Rozhodnuto po fázi 8:* osa **začíná prvním záznamem dne** (bez záznamu 8:00) a **končí ve chvíli splněného úvazku**. Nepřítomnosti se počítají jako odpracované a oběd se přidá, jen když zbývající práce přesáhne hranici (dovolená 8–12 → konec 16:00; bez nepřítomnosti 7:12 → 15:42). **Pod osou jen začátek a konec** (konec zvýrazněný), nic mezi. Nepřítomnosti jsou na ose šedě. Při práci déle se osa prodlouží a plánovaný konec zůstane vyznačený čárkou.
+  - *Rozhodnuto po fázi 8:* osa **začíná prvním záznamem dne** (bez záznamu 8:00) a **končí ve chvíli splněného úvazku**. Konec je vždy po **celé pracovní době 8,5 h** (úvazek + oběd), i když je část dne lékař nebo dovolená (dovolená 8–12 → konec 16:30; začátek 7:12 → 15:42). Jen celodenní nepřítomnost má 8 h. **Pod osou jen začátek a konec** (konec zvýrazněný), nic mezi. Nepřítomnosti jsou na ose šedě. Při práci déle se osa prodlouží a plánovaný konec zůstane vyznačený čárkou.
   - Odpracovaný čas = plná černá
   - Oběd / odečtená pauza = šrafování (diagonální černé čárky)
   - Přepnutí projektu = tenká svislá mezera

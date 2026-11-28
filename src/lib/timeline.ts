@@ -5,15 +5,14 @@ import { ceilToMinute, entryEnd, MIN, overlapMs } from './time'
 export const DEFAULT_START_HOUR = 8 // začátek osy, dokud dnes není žádný záznam
 
 /**
- * Kolik minut je potřeba „být v práci“ (včetně nepřítomností) na splnění úvazku.
- * Nepřítomnosti se počítají jako odpracované a oběd se z nich neodečítá; oběd se
- * přidá jen tehdy, když zbývající práce přesáhne hranici pro oběd.
- * Bez nepřítomností: 8 h + 30 min = 510 min. S dovolenou 4 h: 4 h + 4 h = 480 min.
+ * Délka pracovního dne na ose v minutách (rozhodnuto po fázi 8):
+ * vždy celá pracovní doba = úvazek + oběd (8 h + 30 min = 8,5 h), i když je část dne
+ * lékař nebo dovolená. Jen celodenní nepřítomnost (≥ úvazek) má den bez oběda (8 h).
  */
 export function presenceTargetMinutes(s: Settings, absenceMinutes = 0) {
-  const workNeeded = Math.max(0, s.dailyNetHours * 60 - absenceMinutes)
-  const lunch = workNeeded > s.lunchThresholdHours * 60 ? s.lunchMinutes : 0
-  return absenceMinutes + workNeeded + lunch
+  const fullDayAbsence = absenceMinutes >= s.dailyNetHours * 60
+  const lunch = !fullDayAbsence && s.dailyNetHours > s.lunchThresholdHours ? s.lunchMinutes : 0
+  return s.dailyNetHours * 60 + lunch
 }
 
 /** Nahoru na celou půlhodinu (16:41 → 17:00, 17:00 zůstane). Česká časová pásma jsou celé hodiny. */
@@ -24,7 +23,7 @@ export interface TimelineRange {
   plannedEnd: Date // kdy je splněný úvazek („kdy mám končit“)
   to: Date // konec osy = plannedEnd, nebo později, když se pracuje déle
   labels: Date[] // popisky pod osou: jen začátek a plánovaný konec (rozhodnuto po fázi 8)
-  lunch: boolean // odečítá se dnes oběd (zbývající práce přesahuje hranici)?
+  lunch: boolean // je v délce dne zahrnutý oběd (šrafování na ose)?
 }
 
 /**
@@ -50,6 +49,6 @@ export function timelineRange(entries: Entry[], settings: Settings, now: Date): 
   }, null)
   const to = lastEnd && lastEnd > plannedEnd ? ceilTo30(lastEnd) : plannedEnd
 
-  const lunch = Math.max(0, settings.dailyNetHours * 60 - absenceMin) > settings.lunchThresholdHours * 60
+  const lunch = presenceTargetMinutes(settings, absenceMin) > settings.dailyNetHours * 60
   return { from, plannedEnd, to, labels: [from, plannedEnd], lunch }
 }

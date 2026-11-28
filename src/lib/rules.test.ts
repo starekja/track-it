@@ -298,18 +298,18 @@ describe('Souhrn roku', () => {
 
 describe('Osa dne s nepřítomností', () => {
   const now = at(2026, 11, 27, 13)
-  it('dovolená 8–12, odpoledne zbývají 4 h bez oběda → konec 16:00', () => {
+  it('dovolená 8–12 → celá pracovní doba 8,5 h, konec 16:30', () => {
     const r = timelineRange([entry('vacation', at(2026, 11, 27, 8), at(2026, 11, 27, 12))], S, now)
     expect(formatClock(r.from)).toBe('8:00')
-    expect(formatClock(r.plannedEnd)).toBe('16:00')
-    expect(r.lunch).toBe(false)
+    expect(formatClock(r.plannedEnd)).toBe('16:30')
+    expect(r.lunch).toBe(true)
   })
-  it('lékař 1 h ráno: zbývá 7 h práce → s obědem, konec 16:30', () => {
+  it('lékař 1 h ráno → konec 16:30', () => {
     const r = timelineRange([entry('doctor', at(2026, 11, 27, 8), at(2026, 11, 27, 9))], S, now)
     expect(formatClock(r.plannedEnd)).toBe('16:30')
     expect(r.lunch).toBe(true)
   })
-  it('celý den dovolená → konec po 8 h', () => {
+  it('celodenní dovolená → den bez oběda, konec po 8 h', () => {
     const r = timelineRange([entry('vacation', at(2026, 11, 27, 8), at(2026, 11, 27, 16))], S, now)
     expect(formatClock(r.plannedEnd)).toBe('16:00')
   })
